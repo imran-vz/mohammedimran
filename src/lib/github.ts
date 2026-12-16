@@ -1,10 +1,11 @@
 /**
  * GitHub contribution data.
  *
- * Ported for Astro from the jalco-ui activity-graph registry item
- * (ui.justinlevine.me). The original relied on Next.js ISR; here we fetch
- * server-side at request time. Data comes from the github-contributions-api
- * by Jonathan Gruber (@grubersjoe) — no API key required.
+ * The prerendered home page fetches this at build time, so its graph is as
+ * fresh as the latest deploy and no visitor waits on this request; the OG
+ * image routes still fetch it on demand. Data comes
+ * from the github-contributions-api by Jonathan Gruber (@grubersjoe) — no API
+ * key required.
  *
  * Attribution: https://github.com/grubersjoe/github-contributions-api
  */

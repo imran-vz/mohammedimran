@@ -2,7 +2,8 @@
 import { inject } from '@vercel/analytics';
 import Footer from '../components/Footer.astro';
 import Navbar from '../components/Navbar.astro';
-import { agentToolDefinitions, contactLinks, publicProjects, siteSummary } from '../config/agent-discovery';
+import SiteHead from '../components/SiteHead.astro';
+import { agentToolDefinitions } from '../config/agent-discovery';
 import { buildPersonSchema, buildSiteNavigationSchema, buildWebsiteSchema } from '../config/schema';
 import { siteMeta } from '../config/siteMeta';
 
@@ -13,6 +14,8 @@ export interface Props {
 	description?: string;
 	image?: string;
 	canonical?: string;
+	/** Preload the Anton display face for pages whose headings use it. */
+	displayFont?: boolean;
 }
 
 const {
@@ -20,6 +23,7 @@ const {
 	description = siteMeta.defaultDescription,
 	image = siteMeta.ogImage || siteMeta.logoUrl,
 	canonical = siteMeta.siteUrl,
+	displayFont = false,
 } = Astro.props;
 
 const structuredData = buildPersonSchema();
@@ -31,12 +35,6 @@ const navigationSchema = buildSiteNavigationSchema([
 	{ name: 'Blog', url: `${siteMeta.siteUrl}/blog` },
 	{ name: 'GitHub', url: siteMeta.social.github },
 ]);
-const webMcpData = {
-	tools: agentToolDefinitions,
-	siteSummary,
-	publicProjects,
-	contactLinks,
-};
 ---
 
 <!doctype html>
@@ -48,7 +46,6 @@ const webMcpData = {
             content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=5"
         />
 
-        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
         <link rel="canonical" href={canonical} />
         <meta name="generator" content={Astro.generator} />
         <link rel="manifest" href="/manifest.json" />
@@ -62,14 +59,14 @@ const webMcpData = {
         <meta name="author" content={siteMeta.brandLong} />
         <meta name="application-name" content={siteMeta.brandShort} />
         <meta name="apple-mobile-web-app-title" content={siteMeta.brandShort} />
-        <link rel="author" href="https://www.linkedin.com/in/m0hammedimran" />
+        <link rel="author" href="https://www.linkedin.com/in/imran-vz" />
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
         <meta name="googlebot" content="index, follow" />
         <meta name="color-scheme" content="light" />
 
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:site" content="@m0hammed_imran" />
-        <meta name="twitter:creator" content="@m0hammed_imran" />
+        <meta name="twitter:site" content="@imran_vzz" />
+        <meta name="twitter:creator" content="@imran_vzz" />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={image} />
@@ -101,26 +98,28 @@ const webMcpData = {
 
         <link rel="sitemap" href="/sitemap-index.xml" />
 
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-        <link rel="dns-prefetch" href="https://fonts.googleapis.com" />
-        <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Anton&display=swap" rel="stylesheet" />
+        <SiteHead display={displayFont} />
 
         <slot name="head" />
 
-        <script define:vars={{ webMcpData }}>
+        <script define:vars={{ agentTools: agentToolDefinitions }}>
             (() => {
                 const modelContext = document.modelContext || navigator.modelContext;
                 if (!modelContext) return;
 
                 const controller = new AbortController();
-                const executeTool = async (name) => {
-                    if (name === 'get_site_summary') return webMcpData.siteSummary;
-                    if (name === 'list_projects') return webMcpData.publicProjects;
-                    if (name === 'get_contact_links') return webMcpData.contactLinks;
-                    throw new Error(`Unknown WebMCP tool: ${name}`);
+                const results = {
+                    get_site_summary: 'siteSummary',
+                    list_projects: 'publicProjects',
+                    get_contact_links: 'contactLinks',
                 };
-                const tools = webMcpData.tools.map((tool) => ({
+                let context;
+                const executeTool = async (name) => {
+                    if (!(name in results)) throw new Error(`Unknown WebMCP tool: ${name}`);
+                    context ??= fetch('/agent-context.json').then((response) => response.json());
+                    return (await context)[results[name]];
+                };
+                const tools = agentTools.map((tool) => ({
                     ...tool,
                     execute: async () => executeTool(tool.name),
                 }));

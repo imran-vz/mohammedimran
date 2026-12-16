@@ -1,61 +1,78 @@
 /**
  * OG image SVG composer.
  *
- * Builds a dot-matrix OG image: a faint full-bleed backdrop of real GitHub
- * contributions, halftone "IMRAN" + role/title, and a mono footer.
+ * Paper background, the site mark and wordmark, a name or page title, and the
+ * dithered dunes from the site's backdrop along the bottom.
  * Three variants: default (1200×630), square (1080×1080), story (1080×1920).
  */
 import { BG, FONT_MONO, INK, MUTED } from './constants';
-import { OG_WEEKS, type OgContributions } from './contributions';
-import { escapeXml, type HalftonePart, halftoneText } from './halftone';
+import { atkinson, cellsToPath, duneTones } from './dunes';
 
 export type OgVariant = 'default' | 'square' | 'story';
 
 export interface OgInput {
 	variant: OgVariant;
-	contrib: OgContributions;
+	/** The site mark as an SVG document (public/favicon.svg). */
+	mark: string;
 	title?: string;
 	subtitle?: string;
 }
 
-const BACKDROP_ALPHA = [0, 0.05, 0.1, 0.16, 0.24];
+/** Side of one dither cell in pixels; big enough to survive a feed's downscaling. */
+export const OG_CELL = 3;
 
-interface Layout {
+interface Frame {
 	w: number;
 	h: number;
 	pad: number;
+	/** Baseline of the name or the first title line. */
+	headline: number;
 	nameSize: number;
-	nameBaseline: number;
-	lineSize: number;
+	titleSize: number;
+	roleSize: number;
 	subSize: number;
-	footSize: number;
+	/** Dune height in cells per ridge unit. */
+	duneUnit: number;
 }
 
-const LAYOUTS = {
-	default: { w: 1200, h: 630, pad: 72, nameSize: 176, nameBaseline: 312, lineSize: 46, subSize: 26, footSize: 22 },
-	square: { w: 1080, h: 1080, pad: 90, nameSize: 188, nameBaseline: 520, lineSize: 50, subSize: 30, footSize: 26 },
-	story: { w: 1080, h: 1920, pad: 96, nameSize: 196, nameBaseline: 980, lineSize: 54, subSize: 32, footSize: 28 },
-} satisfies Record<OgVariant, Layout>;
+export const OG_FRAMES = {
+	default: {
+		w: 1200,
+		h: 630,
+		pad: 64,
+		headline: 232,
+		nameSize: 116,
+		titleSize: 50,
+		roleSize: 34,
+		subSize: 23,
+		duneUnit: 210,
+	},
+	square: {
+		w: 1080,
+		h: 1080,
+		pad: 80,
+		headline: 400,
+		nameSize: 132,
+		titleSize: 58,
+		roleSize: 36,
+		subSize: 26,
+		duneUnit: 330,
+	},
+	story: {
+		w: 1080,
+		h: 1920,
+		pad: 88,
+		headline: 760,
+		nameSize: 148,
+		titleSize: 64,
+		roleSize: 40,
+		subSize: 28,
+		duneUnit: 520,
+	},
+} satisfies Record<OgVariant, Frame>;
 
-function backdrop(grid: number[][], w: number, h: number): string {
-	const colW = w / OG_WEEKS;
-	const rowH = h / 7;
-	const r = Math.min(colW, rowH) * 0.3;
-	const dots: string[] = [];
-	for (let c = 0; c < grid.length; c++) {
-		for (let d = 0; d < 7; d++) {
-			const level = grid[c][d] ?? 0;
-			const alpha = BACKDROP_ALPHA[level] ?? 0;
-			if (alpha <= 0) continue;
-			const cx = (c + 0.5) * colW;
-			const cy = (d + 0.5) * rowH;
-			dots.push(
-				`<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" fill="${INK}" fill-opacity="${alpha}" />`,
-			);
-		}
-	}
-	return dots.join('');
-}
+const escapeXml = (text: string) =>
+	text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c] ?? c);
 
 function wrap(text: string, maxChars: number, maxLines: number): string[] {
 	const words = text.split(/\s+/);
@@ -66,7 +83,7 @@ function wrap(text: string, maxChars: number, maxLines: number): string[] {
 		if (next.length > maxChars && line) {
 			lines.push(line);
 			line = word;
-			if (lines.length === maxLines - 1) break;
+			if (lines.length === maxLines) break;
 		} else {
 			line = next;
 		}
@@ -79,77 +96,52 @@ function wrap(text: string, maxChars: number, maxLines: number): string[] {
 	return lines;
 }
 
-export function buildOgSvg({ variant, contrib, title, subtitle }: OgInput): string {
-	const L = LAYOUTS[variant];
-	const parts: HalftonePart[] = [];
+function mono(x: number, y: number, size: number, weight: 400 | 700, fill: string, text: string, extra = ''): string {
+	return `<text x="${x}" y="${y}" font-family="${FONT_MONO}" font-size="${size}" font-weight="${weight}" fill="${fill}" ${extra}>${escapeXml(text)}</text>`;
+}
 
-	// halftone name
-	parts.push(
-		halftoneText({
-			id: 'name',
-			text: 'IMRAN',
-			x: L.pad,
-			y: L.nameBaseline,
-			fontSize: L.nameSize,
-			color: INK,
-			letterSpacing: L.nameSize * 0.01,
-		}),
-	);
+/** Everything except the background and the dunes, so an animation can redraw the dunes under it. */
+export function buildOgOverlay({ variant, mark, title, subtitle }: OgInput): string {
+	const F = OG_FRAMES[variant];
+	const top = F.pad - 12;
+	const parts = [
+		mark.replace('<svg ', `<svg x="${F.pad}" y="${top}" width="48" height="48" `),
+		mono(F.pad + 64, top + 33, 22, 700, INK, 'IMRAN.CODES', 'letter-spacing="1"'),
+		mono(F.w - F.pad, top + 33, 20, 400, MUTED, 'Bengaluru, India', 'text-anchor="end"'),
+	];
 
-	let cursor = L.nameBaseline + L.lineSize + L.nameSize * 0.12;
-	const textBlocks: string[] = [];
-
+	let cursor = F.headline;
 	if (title) {
-		// per-page: solid mono title for legibility of arbitrary text
-		const maxChars = Math.floor((L.w - L.pad * 2) / (L.lineSize * 0.62));
-		const lines = wrap(title, maxChars, 2);
-		for (const ln of lines) {
-			textBlocks.push(
-				`<text x="${L.pad}" y="${cursor}" font-family="${FONT_MONO}" font-size="${L.lineSize}" font-weight="700" fill="${INK}">${escapeXml(ln)}</text>`,
-			);
-			cursor += L.lineSize * 1.18;
+		// Space Mono advances 0.6em per character
+		const maxChars = Math.floor((F.w - F.pad * 2) / (F.titleSize * 0.6));
+		cursor -= F.nameSize - F.titleSize * 1.4;
+		for (const line of wrap(title, maxChars, variant === 'default' ? 2 : 5)) {
+			parts.push(mono(F.pad, cursor, F.titleSize, 700, INK, line, 'letter-spacing="-1"'));
+			cursor += F.titleSize * 1.22;
 		}
+		cursor -= F.titleSize * 0.4;
 	} else {
-		// brand: halftone role line
-		parts.push(
-			halftoneText({
-				id: 'role',
-				text: 'FULL STACK DEVELOPER',
-				x: L.pad,
-				y: cursor,
-				fontSize: L.lineSize,
-				color: INK,
-				dotGap: Math.max(3.2, L.lineSize * 0.08),
-				letterSpacing: L.lineSize * 0.02,
-			}),
-		);
-		cursor += L.lineSize * 0.9;
+		parts.push(mono(F.pad - 6, cursor, F.nameSize, 700, INK, 'Imran', 'letter-spacing="-4"'));
+		cursor += F.roleSize * 1.76;
+		parts.push(mono(F.pad, cursor, F.roleSize, 700, INK, 'Senior Full-Stack Developer'));
+		cursor += F.subSize * 1.9;
 	}
 
 	const sub = subtitle ?? (title ? undefined : 'React · TypeScript · Go · Rust');
-	if (sub) {
-		cursor += L.subSize * 0.6;
-		textBlocks.push(
-			`<text x="${L.pad}" y="${cursor}" font-family="${FONT_MONO}" font-size="${L.subSize}" font-weight="400" fill="${MUTED}">${escapeXml(sub)}</text>`,
-		);
-	}
+	if (sub) parts.push(mono(F.pad, cursor, F.subSize, 400, MUTED, sub));
 
-	// footer
-	const footY = L.h - L.pad * 0.7;
-	const brand = `<text x="${L.pad}" y="${footY}" font-family="${FONT_MONO}" font-size="${L.footSize}" font-weight="700" fill="${INK}">imran.codes</text>`;
-	const right = `${contrib.total.toLocaleString()} contributions · Bengaluru, India`;
-	const footRight = `<text x="${L.w - L.pad}" y="${footY}" font-family="${FONT_MONO}" font-size="${L.footSize}" font-weight="400" fill="${MUTED}" text-anchor="end">${escapeXml(right)}</text>`;
+	return parts.join('\n');
+}
 
-	const defs = parts.map((p) => p.defs).join('\n');
-	const halftoneBodies = parts.map((p) => p.body).join('\n');
+export function buildOgSvg(input: OgInput): string {
+	const F = OG_FRAMES[input.variant];
+	const cols = F.w / OG_CELL;
+	const rows = F.h / OG_CELL;
+	const cells = atkinson(duneTones({ cols, rows, unit: F.duneUnit }), cols, rows);
 
-	return `<svg xmlns="http://www.w3.org/2000/svg" width="${L.w}" height="${L.h}" viewBox="0 0 ${L.w} ${L.h}">
-<defs>${defs}</defs>
-<rect width="${L.w}" height="${L.h}" fill="${BG}" />
-<g>${backdrop(contrib.grid, L.w, L.h)}</g>
-${halftoneBodies}
-${textBlocks.join('\n')}
-${brand}
-${footRight}
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="${F.w}" height="${F.h}" viewBox="0 0 ${F.w} ${F.h}">
+<rect width="${F.w}" height="${F.h}" fill="${BG}" />
+<path fill="${INK}" shape-rendering="crispEdges" d="${cellsToPath(cells, cols, rows, OG_CELL)}" />
+${buildOgOverlay(input)}
 </svg>`;
 }

@@ -9,6 +9,8 @@ import WorkTimeline from '../components/experience/WorkTimeline.astro';
 import { siteMeta } from '../config/siteMeta';
 import Layout from '../layouts/Layout.astro';
 
+export const prerender = true;
+
 // SEO Configuration
 const seo = {
 	title: 'Imran | Full Stack Developer for Hire in Bangalore | React, TypeScript, Go',
@@ -34,16 +36,6 @@ const professionalServiceSchema = {
 	],
 	serviceType: ['Web Development', 'Full Stack Development', 'Software Engineering', 'Technical Leadership'],
 };
-
-const agentDiscoveryLinks = [
-	'</.well-known/api-catalog>; rel="api-catalog"; type="application/linkset+json"',
-	'</.well-known/openapi.json>; rel="service-desc"; type="application/vnd.oai.openapi+json"',
-	'</auth.md>; rel="service-doc"; type="text/markdown"',
-	'</.well-known/agent-skills/index.json>; rel="describedby"; type="application/json"',
-	'</sitemap-index.xml>; rel="describedby"; type="application/xml"',
-];
-
-Astro.response.headers.set('Link', agentDiscoveryLinks.join(', '));
 ---
 
 <Layout
@@ -56,6 +48,16 @@ Astro.response.headers.set('Link', agentDiscoveryLinks.join(', '));
     <meta name="title" content={seo.title} />
     <meta name="keywords" content={seo.keywords} />
     <meta name="twitter:image:alt" content="Imran - Full Stack Developer" />
+    <!-- animated card: after the still in Layout, so platforms that take only the first image keep the PNG -->
+    <meta property="og:image" content={siteMeta.ogLoopGif} />
+    <meta property="og:image:type" content="image/gif" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:video" content={siteMeta.ogLoopVideo} />
+    <meta property="og:video:secure_url" content={siteMeta.ogLoopVideo} />
+    <meta property="og:video:type" content="video/mp4" />
+    <meta property="og:video:width" content="1200" />
+    <meta property="og:video:height" content="630" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="mobile-web-app-capable" content="yes" />

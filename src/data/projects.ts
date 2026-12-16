@@ -7,45 +7,38 @@ export interface Project {
 
 export const allProjects: Project[] = [
 	{
-		name: 'DBUNK',
+		name: 'dbunk',
 		description:
-			"Open-source native macOS database workspace built with Rust and GPUI (Zed's UI framework) for browsing data, running SQL, and inspecting and changing schemas.",
-		tech: ['Rust', 'GPUI', 'PostgreSQL', 'MySQL', 'SQLite'],
-		url: 'https://github.com/imran-vz/dbunk',
-	},
-	{
-		name: 'Guidy',
-		description:
-			'Open-source offline speech-to-text for the desktop, built with Rust and GPUI. Press a shortcut, speak, and the transcript is pasted into the focused app. Transcription runs on local models, and meeting notes add named speakers, summaries and Linear tickets.',
-		tech: ['Rust', 'GPUI', 'gpui-kit', 'transcribe.cpp', 'llama.cpp'],
-		url: 'https://guidy.imran.codes',
+			"Open-source native database client for macOS built with Rust and GPUI (Zed's UI framework) for browsing data, running SQL, and inspecting and changing schemas across seven database engines.",
+		tech: ['Rust', 'GPUI', 'PostgreSQL', 'MySQL', 'SQLite', 'ClickHouse', 'Redis', 'SQL Server', 'Cassandra'],
+		url: 'https://dbunk.imran.codes',
 	},
 	{
 		name: 'Utilify',
 		description:
-			'Open-source macOS menu-bar utilities built with Rust and GPUI: live network rates and storage, a speed test, keep awake, fan control with sensor curves, and a CyberChef-style data workbench.',
-		tech: ['Rust', 'GPUI', 'macOS', 'IOKit'],
+			'Open-source macOS menu-bar utilities built with Rust and Rune: live network rates and storage, a speed test, keep awake, fan control with sensor curves, and a CyberChef-style data workbench.',
+		tech: ['Rust', 'Rune', 'macOS', 'IOKit'],
 		url: 'https://utilify.imran.codes',
 	},
 	{
-		name: 'SEER',
+		name: 'Seer',
 		description:
-			'Tauri desktop media toolkit for file browsing, codec and stream inspection, bitrate analysis, ffprobe metadata, and SQLite-backed caching.',
-		tech: ['Tauri', 'React', 'TypeScript', 'Rust', 'FFmpeg'],
-		url: 'https://github.com/imran-vz/seer',
+			"Open-source native Mac app built with Rust and GPUI that shows the codecs and streams inside your media files, plots their bitrate, and removes the tracks you don't need without re-encoding. It also bulk renames and batch re-encodes, with FFmpeg linked in-process.",
+		tech: ['Rust', 'GPUI', 'FFmpeg', 'SQLite', 'macOS'],
+		url: 'https://seer.imran.codes',
 	},
 	{
-		name: 'GOSQLIT',
+		name: 'gosqlit',
 		description:
 			'Terminal SQL client for PostgreSQL with encrypted credentials, schema browsing, a multi-line query editor, query cancellation, and paginated results.',
 		tech: ['Go', 'Bubble Tea', 'PostgreSQL', 'pgx'],
-		url: 'https://github.com/imran-vz/gosqlit',
+		url: 'https://gosqlit.imran.codes',
 	},
 	{
 		name: 'Cocoa Comaa',
 		description:
 			'Live ordering site for a Bengaluru dessert brand with custom cakes, postal brownies, paid baking workshops, online courses, and admin and manager panels.',
-		tech: ['Next.js', 'React', 'TypeScript', 'PostgreSQL', 'Drizzle ORM', 'Razorpay'],
+		tech: ['Next.js', 'React', 'TypeScript', 'PostgreSQL', 'Drizzle ORM', 'Razorpay', 'Better Auth'],
 		url: 'https://cocoacomaa.com',
 	},
 	{
@@ -65,7 +58,7 @@ export const allProjects: Project[] = [
 	{
 		name: 'Vegam',
 		description:
-			'Tauri desktop app for direct file transfer between macOS, Windows, and Linux computers using Iroh P2P networking with relay fallback and no cloud storage.',
+			'Tauri desktop app for direct single-file transfer between macOS, Windows, and Linux computers using Iroh P2P networking with relay fallback and no cloud storage.',
 		tech: ['Tauri', 'Rust', 'React', 'TypeScript', 'Iroh'],
 		url: 'https://github.com/imran-vz/vegam',
 	},

@@ -11,6 +11,7 @@ export default defineConfig({
 	adapter: vercel(),
 	build: { inlineStylesheets: 'always' },
 	site: 'https://imran.codes',
+	trailingSlash: 'never',
 	integrations: [
 		sitemap({
 			changefreq: 'always',

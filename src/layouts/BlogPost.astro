@@ -1,4 +1,5 @@
 ---
+import SiteHead from '../components/SiteHead.astro';
 import { primaryNavLinks } from '../config/navigation';
 import { buildArticleSchema, buildBreadcrumbSchema, buildFaqSchema, buildHowToSchema } from '../config/schema';
 import { siteMeta } from '../config/siteMeta';
@@ -73,8 +74,8 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     {tags.map((tag) => <meta property="article:tag" content={tag} />)}
 
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:site" content="@m0hammed_imran" />
-    <meta name="twitter:creator" content="@m0hammed_imran" />
+    <meta name="twitter:site" content="@imran_vzz" />
+    <meta name="twitter:creator" content="@imran_vzz" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={image} />
@@ -82,16 +83,10 @@ const breadcrumbSchema = buildBreadcrumbSchema([
     <meta name="theme-color" content="#ffff00" />
     <meta name="color-scheme" content="light" />
 
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
-    <link rel="icon" type="image/png" sizes="16x16" href="/icons/favicon-16x16.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="sitemap" href="/sitemap-index.xml" />
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Anton&display=swap" rel="stylesheet" />
+    <SiteHead display />
 
     <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
     {howToSchema && <script type="application/ld+json" set:html={JSON.stringify(howToSchema)} />}
@@ -1033,7 +1028,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
 
     <!-- Header -->
     <header class="header">
-        <a href="/" class="logo">IMRAN.CODES</a>
+        <a href="/" class="logo"><img class="site-mark" src="/favicon.svg" alt="" width="18" height="18" />IMRAN.CODES</a>
         <nav class="nav-links" aria-label="Primary navigation">
             {primaryNavLinks.map((link) => (
                 <a
@@ -1131,7 +1126,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
                     <a href="https://github.com/imran-vz" target="_blank" rel="noopener noreferrer" class="author-link">
                         GitHub ↗
                     </a>
-                    <a href="https://www.linkedin.com/in/m0hammedimran/" target="_blank" rel="noopener noreferrer" class="author-link">
+                    <a href="https://www.linkedin.com/in/imran-vz/" target="_blank" rel="noopener noreferrer" class="author-link">
                         LinkedIn ↗
                     </a>
                 </div>
@@ -1166,7 +1161,7 @@ const breadcrumbSchema = buildBreadcrumbSchema([
                 <h3 class="footer-section-title">Connect</h3>
                 <div class="footer-links">
                     <a href="https://github.com/imran-vz" target="_blank" class="footer-link">GitHub</a>
-                    <a href="https://www.linkedin.com/in/m0hammedimran/" target="_blank" class="footer-link">LinkedIn</a>
+                    <a href="https://www.linkedin.com/in/imran-vz/" target="_blank" class="footer-link">LinkedIn</a>
                     <a href="mailto:mohammedimran86992@gmail.com" class="footer-link">Email</a>
                 </div>
             </div>

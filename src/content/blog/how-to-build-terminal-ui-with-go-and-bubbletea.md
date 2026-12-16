@@ -11,14 +11,14 @@ faq:
   - question: 'How does Bubble Tea compare to other Go TUI frameworks?'
     answer: 'Bubble Tea uses a functional, Elm-inspired architecture which makes state management predictable. Alternatives like tview use a widget-based approach similar to traditional GUI frameworks. Bubble Tea is generally preferred for custom, highly interactive UIs, while tview works well for standard dashboard layouts with tables and forms.'
   - question: 'Can I use Bubble Tea for database clients or SQL tools?'
-    answer: 'Yes. Bubble Tea is well-suited for building database clients and SQL tools. You can create interactive query editors, result tables, and connection managers. I built GOSQLIT — an open-source terminal SQL client with Bubble Tea that supports PostgreSQL, MySQL, and SQLite with encrypted credential storage.'
+    answer: 'Yes. Bubble Tea is well-suited for building database clients and SQL tools. You can create interactive query editors, result tables, and connection managers. I built gosqlit — an open-source terminal SQL client with Bubble Tea that supports PostgreSQL, MySQL, and SQLite with encrypted credential storage.'
   - question: 'What is the Elm architecture in Bubble Tea?'
     answer: 'The Elm architecture in Bubble Tea is a pattern where your application has three parts: a Model struct that holds all state, an Update method that receives messages (like key presses) and returns a new model, and a View method that takes the current model and returns a string to render. This unidirectional data flow makes TUI applications easier to reason about and debug.'
 ---
 
 Bubble Tea is a Go framework for building interactive terminal user interface (TUI) applications using the Elm architecture pattern. It lets you create rich, keyboard-driven terminal apps — from simple selection menus to full database clients — with a clean, functional programming model that keeps your code maintainable as complexity grows.
 
-In this guide, I will walk through building a terminal UI application with Go and Bubble Tea from scratch, based on patterns I used when building [GOSQLIT](https://github.com/imran-vz/gosqlit), a terminal SQL client that supports multiple databases.
+In this guide, I will walk through building a terminal UI application with Go and Bubble Tea from scratch, based on patterns I used when building [gosqlit](https://github.com/imran-vz/gosqlit), a terminal SQL client that supports multiple databases.
 
 ## Prerequisites
 
@@ -261,7 +261,7 @@ func (m appModel) Update(msg tea.Msg) (tea.Model, tea.Cmd) {
 }
 ```
 
-In GOSQLIT, I use this pattern to manage separate screens for connection selection, query editing, and result display — each with their own state and key bindings.
+In gosqlit, I use this pattern to manage separate screens for connection selection, query editing, and result display — each with their own state and key bindings.
 
 ## Key Takeaways
 

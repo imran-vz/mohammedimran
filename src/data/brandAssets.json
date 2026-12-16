@@ -1,18 +1,23 @@
 {
 	"companies": {
+		"inception42": {
+			"name": "Inception42",
+			"asset": "/assets/brand/companies/inception42.webp",
+			"source": "company_website"
+		},
 		"thoughtseed": {
 			"name": "ThoughtSeed",
-			"asset": "/assets/brand/companies/thoughtseed.jpg",
+			"asset": "/assets/brand/companies/thoughtseed.webp",
 			"source": "linkedin_company"
 		},
 		"factoreal": {
 			"name": "Factoreal",
-			"asset": "/assets/brand/companies/factoreal.svg",
+			"asset": "/assets/brand/companies/factoreal.webp",
 			"source": "company_website"
 		},
 		"satisfilabs": {
 			"name": "Satisfi Labs",
-			"asset": "/assets/brand/companies/satisfilabs.png",
+			"asset": "/assets/brand/companies/satisfilabs.webp",
 			"source": "company_website"
 		},
 		"ather": {
@@ -33,28 +38,23 @@
 	},
 	"projects": {
 		"gosqlit": {
-			"name": "GOSQLIT",
+			"name": "gosqlit",
 			"asset": "/assets/brand/projects/gosqlit.svg",
 			"source": "generated_fallback"
 		},
 		"seer": {
 			"name": "Seer",
-			"asset": "/assets/brand/projects/seer.svg",
+			"asset": "/assets/brand/projects/seer.webp",
 			"source": "github_repo"
 		},
 		"dbunk": {
-			"name": "DBUNK",
-			"asset": "/assets/brand/projects/dbunk.png",
-			"source": "github_repo"
-		},
-		"guidy": {
-			"name": "Guidy",
-			"asset": "/assets/brand/projects/guidy.png",
+			"name": "dbunk",
+			"asset": "/assets/brand/projects/dbunk.webp",
 			"source": "github_repo"
 		},
 		"utilify": {
 			"name": "Utilify",
-			"asset": "/assets/brand/projects/utilify.png",
+			"asset": "/assets/brand/projects/utilify.webp",
 			"source": "github_repo"
 		},
 		"thirai": {
@@ -74,7 +74,7 @@
 		},
 		"vegam": {
 			"name": "Vegam",
-			"asset": "/assets/brand/projects/vegam.png",
+			"asset": "/assets/brand/projects/vegam.webp",
 			"source": "github_repo"
 		}
 	}

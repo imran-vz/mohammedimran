@@ -1,0 +1,49 @@
+---
+/**
+ * Head pieces every page shares: icons, self-hosted fonts, navigation
+ * prerendering, and the dithered dunes behind the top of the page.
+ */
+import Fonts from './Fonts.astro';
+import Prerender from './Prerender.astro';
+
+interface Props {
+	/** Preload the Anton display face on pages whose headings use it. */
+	display?: boolean;
+}
+
+const { display = false } = Astro.props;
+---
+
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
+<link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+<Fonts display={display} />
+<Prerender />
+<style is:global>
+	/* scripts/generate-brand.mjs draws the strip at 2px per cell; it tiles sideways and fades out by itself */
+	body::before {
+		background: url('/assets/brand/dither-dunes.png') repeat-x 50% 0 / 1440px 460px;
+		content: '';
+		height: 460px;
+		image-rendering: pixelated;
+		inset: 0 0 auto;
+		opacity: 0.17;
+		pointer-events: none;
+		position: absolute;
+		z-index: -1;
+	}
+
+	/* the wordmark link lays out its mark; :has() outranks each page's own .logo rule */
+	.logo:has(.site-mark) {
+		align-items: center;
+		display: inline-flex;
+		gap: 8px;
+	}
+
+	.site-mark {
+		border-radius: 4px;
+		flex: none;
+		height: 18px;
+		width: 18px;
+	}
+</style>

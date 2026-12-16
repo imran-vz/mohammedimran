@@ -8,7 +8,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import antonData from '../../assets/og-fonts/Anton-Regular.ttf?inline';
 import monoBoldData from '../../assets/og-fonts/SpaceMono-Bold.ttf?inline';
 import monoData from '../../assets/og-fonts/SpaceMono-Regular.ttf?inline';
 
@@ -20,7 +19,6 @@ function toBuffer(dataUri: string): Buffer {
 }
 
 const SOURCES: [string, string][] = [
-	['Anton-Regular.ttf', antonData],
 	['SpaceMono-Regular.ttf', monoData],
 	['SpaceMono-Bold.ttf', monoBoldData],
 ];

@@ -55,10 +55,10 @@ export const hirePages: HirePageData[] = [
 			],
 		},
 		projects: [
-			getProject('DBUNK'),
+			getProject('dbunk'),
 			getProject('Cocoa Comaa Store'),
-			getProject('GOSQLIT'),
-			getProject('SEER'),
+			getProject('gosqlit'),
+			getProject('Seer'),
 			getProject('pi-observability'),
 		],
 		skills: [
@@ -133,9 +133,9 @@ export const hirePages: HirePageData[] = [
 		},
 		projects: [
 			{
-				...getProject('DBUNK'),
+				...getProject('Cocoa Comaa'),
 				description:
-					'A Tauri desktop database workspace with a React and TypeScript frontend, Monaco-powered SQL editor, schema browser, data grids, and Rust-backed database integrations.',
+					'A live Next.js and React ordering site for a Bengaluru dessert brand, with custom cake orders, workshops, online courses, Razorpay payments, and admin and manager panels.',
 			},
 			{
 				...getProject('Cocoa Comaa Store'),
@@ -143,14 +143,9 @@ export const hirePages: HirePageData[] = [
 					'A production-style Next.js and React store operations app covering POS ordering, inventory, manager workflows, admin reporting, and precomputed analytics.',
 			},
 			{
-				...getProject('SEER'),
-				description:
-					'A Tauri desktop media toolkit with a React and TypeScript frontend for file browsing, codec and stream inspection, bitrate analysis, and exportable media reports.',
-			},
-			{
 				...getProject('Vegam'),
 				description:
-					'A React and TypeScript Tauri app for direct macOS and Android file transfer using Iroh P2P networking and a Rust backend.',
+					'A React and TypeScript Tauri app for direct file transfer between macOS, Windows, and Linux using Iroh P2P networking and a Rust backend.',
 			},
 		],
 		skills: [
@@ -225,7 +220,7 @@ export const hirePages: HirePageData[] = [
 		},
 		projects: [
 			{
-				...getProject('GOSQLIT'),
+				...getProject('gosqlit'),
 				description:
 					'A terminal UI SQL client built with Go and Bubble Tea. Features encrypted credential storage, PostgreSQL schema browsing, a multi-line query editor, query cancellation, paginated results, and an intuitive keyboard-driven interface.',
 			},
@@ -251,7 +246,7 @@ export const hirePages: HirePageData[] = [
 			{
 				question: 'Do you have experience with Go concurrency?',
 				answer:
-					'Yes. I use goroutines, channels, sync primitives, and context cancellation patterns in production code. My GOSQLIT project handles concurrent database connections and async query execution using Go concurrency.',
+					'Yes. I use goroutines, channels, sync primitives, and context cancellation patterns in production code. My gosqlit project handles concurrent database connections and async query execution using Go concurrency.',
 			},
 			{
 				question: 'Can you build microservices in Go?',
@@ -302,19 +297,14 @@ export const hirePages: HirePageData[] = [
 		},
 		projects: [
 			{
-				...getProject('DBUNK'),
+				...getProject('Cocoa Comaa'),
 				description:
-					'A type-safe React and TypeScript desktop database workspace with a Monaco SQL editor, TanStack-powered data grids, and typed Tauri IPC boundaries to a Rust backend.',
+					'A live full-stack TypeScript ordering site built with Next.js, PostgreSQL, Drizzle ORM, Better Auth, and Razorpay payments.',
 			},
 			{
 				...getProject('Cocoa Comaa Store'),
 				description:
 					'A full-stack TypeScript app using Next.js, PostgreSQL, Drizzle ORM, Better Auth, TanStack tooling, and Trigger.dev scheduled jobs for analytics.',
-			},
-			{
-				...getProject('SEER'),
-				description:
-					'A Tauri desktop media toolkit built with React and TypeScript for file browsing, codec and stream inspection, bitrate analysis, and exportable media data.',
 			},
 			{
 				...getProject('pi-observability'),
@@ -329,7 +319,7 @@ export const hirePages: HirePageData[] = [
 			{
 				...getProject('Vegam'),
 				description:
-					'A React and TypeScript Tauri app for direct macOS and Android file transfer, backed by Rust and Iroh P2P networking.',
+					'A React and TypeScript Tauri app for direct file transfer between macOS, Windows, and Linux, backed by Rust and Iroh P2P networking.',
 			},
 		],
 		skills: [
@@ -373,7 +363,3 @@ export const hirePages: HirePageData[] = [
 		],
 	},
 ];
-
-export function getHirePage(slug: string): HirePageData | undefined {
-	return hirePages.find((page) => page.slug === slug);
-}

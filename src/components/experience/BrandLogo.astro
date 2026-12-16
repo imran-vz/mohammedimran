@@ -10,6 +10,7 @@ interface Props {
 
 const { src, name, variant = 'company', class: className = '' } = Astro.props;
 const initials = getInitials(name);
+const size = variant === 'project' ? 40 : 32;
 ---
 
 <span class:list={['brand-logo', `brand-logo--${variant}`, className]}>
@@ -19,6 +20,8 @@ const initials = getInitials(name);
 				class="brand-logo__img"
 				src={src}
 				alt={`${name} logo`}
+				width={size}
+				height={size}
 				loading="lazy"
 				decoding="async"
 				onerror="this.style.display='none';this.nextElementSibling.style.display='flex';"

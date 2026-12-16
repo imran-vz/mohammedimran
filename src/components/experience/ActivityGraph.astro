@@ -2,10 +2,11 @@
 /**
  * ActivityGraph — GitHub-style contribution heatmap.
  *
- * Astro port of the jalco-ui activity-graph registry item (ui.justinlevine.me),
- * rewritten to drop React / radix-ui / Tailwind in favour of this project's
- * scoped CSS + --page-* design tokens. Native `title` tooltips, server-side
- * fetch, monochrome ink-intensity ramp.
+ * Fetched once at build time and rendered as plain HTML and CSS: no client
+ * script. The grid is fluid, so a full year fits the content column, and on
+ * narrow screens it shows the most recent half-year instead of scrolling.
+ * Month labels use the same mono face as the timeline's dates, and the ramp
+ * uses the leaf green of the timeline branch, the page's only accent.
  */
 import { type ActivityEntry, fetchGitHubContributions } from '../../lib/github';
 
@@ -18,63 +19,45 @@ const { username = 'imran-vz', weeks: weekCount = 53 } = Astro.props;
 
 const data = await fetchGitHubContributions(username);
 
-type Day = { date: Date; count: number; level: 0 | 1 | 2 | 3 | 4 };
+type Day = { date: Date; count: number; level: 0 | 1 | 2 | 3 | 4; future: boolean };
 
+const DAY_MS = 86_400_000;
+
+/** Whole weeks (Sunday to Saturday, in UTC like GitHub's own graph) ending with the current week. */
 function buildWeeks(entries: ActivityEntry[], count: number): Day[][] {
-	const byDate = new Map<string, ActivityEntry>();
-	for (const e of entries) byDate.set(e.date, e);
+	const byDate = new Map(entries.map((entry) => [entry.date, entry]));
+	const now = new Date();
+	const today = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());
+	const start = today + (6 - new Date(today).getUTCDay()) * DAY_MS - (count * 7 - 1) * DAY_MS;
 
-	const today = new Date();
-	today.setHours(0, 0, 0, 0);
-	const endOfWeek = new Date(today);
-	endOfWeek.setDate(today.getDate() + (6 - today.getDay()));
-
-	const totalDays = count * 7;
-	const start = new Date(endOfWeek);
-	start.setDate(endOfWeek.getDate() - totalDays + 1);
-
-	const weeks: Day[][] = [];
-	let week: Day[] = [];
-	for (let i = 0; i < totalDays; i++) {
-		const d = new Date(start);
-		d.setDate(start.getDate() + i);
-		const hit = byDate.get(d.toISOString().slice(0, 10));
-		week.push({ date: d, count: hit?.count ?? 0, level: hit?.level ?? 0 });
-		if (week.length === 7) {
-			weeks.push(week);
-			week = [];
-		}
-	}
-	if (week.length) weeks.push(week);
-	return weeks;
+	return Array.from({ length: count }, (_, week) =>
+		Array.from({ length: 7 }, (_, weekday) => {
+			const date = new Date(start + (week * 7 + weekday) * DAY_MS);
+			const hit = byDate.get(date.toISOString().slice(0, 10));
+			return { date, count: hit?.count ?? 0, level: hit?.level ?? 0, future: date.getTime() > today };
+		}),
+	);
 }
 
-function monthLabels(weeks: Day[][]): { label: string; col: number }[] {
-	const out: { label: string; col: number }[] = [];
+/** Label a week with its month when it is the first week to start in that month. */
+function monthLabels(weeks: Day[][]): string[] {
 	let last = '';
-	weeks.forEach((week, w) => {
+	return weeks.map((week) => {
 		const first = week[0].date;
-		const key = `${first.getFullYear()}-${first.getMonth()}`;
-		// only label once the month has at least a couple weeks of room
-		if (key !== last && first.getDate() <= 14) {
-			out.push({ label: first.toLocaleString('en-US', { month: 'short' }), col: w + 1 });
-			last = key;
-		}
+		const key = `${first.getUTCFullYear()}-${first.getUTCMonth()}`;
+		if (key === last || first.getUTCDate() > 14) return '';
+		last = key;
+		return first.toLocaleString('en-US', { month: 'short', timeZone: 'UTC' });
 	});
-	return out;
 }
 
 function fmt(date: Date): string {
-	return date.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+	return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
 
 const weeks = data ? buildWeeks(data.entries, weekCount) : [];
 const months = monthLabels(weeks);
-const dayLabels = [
-	{ label: 'Mon', row: 2 },
-	{ label: 'Wed', row: 4 },
-	{ label: 'Fri', row: 6 },
-];
+const total = data?.total.toLocaleString('en-US') ?? '0';
 ---
 
 {
@@ -86,57 +69,47 @@ const dayLabels = [
 				</h2>
 			</div>
 
-			<div class="activity-graph__scroll">
-				<div class="activity-graph__chart" style={`--cols:${weeks.length}`}>
-					<div class="activity-graph__months">
-						{months.map((m) => (
-							<span style={`grid-column-start:${m.col}`}>{m.label}</span>
-						))}
-					</div>
+			<div class="activity-graph__chart">
+				<div class="activity-graph__days" aria-hidden="true">
+					<span>Mon</span>
+					<span>Wed</span>
+					<span>Fri</span>
+				</div>
 
-					<div class="activity-graph__days" aria-hidden="true">
-						{dayLabels.map((d) => (
-							<span style={`grid-row:${d.row}`}>{d.label}</span>
-						))}
-					</div>
-
-					<div class="activity-graph__grid" role="img" aria-label={`${data.total.toLocaleString()} GitHub contributions in the last year`}>
-						{weeks.map((week) =>
-							week.map((day) => (
-								<span
-									class:list={['cell', `cell--${day.level}`]}
-									title={`${day.count} contribution${day.count === 1 ? '' : 's'} on ${fmt(day.date)}`}
-								/>
-							)),
-						)}
-					</div>
+				<div class="activity-graph__weeks" role="img" aria-label={`${total} GitHub contributions in the last year`}>
+					{weeks.map((week, index) => (
+						<div class="week">
+							<span class="week__month">{months[index]}</span>
+							{week.map((day) =>
+								day.future ? (
+									<i class="future" />
+								) : (
+									<i
+										class={day.level > 0 ? `l${day.level}` : undefined}
+										title={`${day.count} contribution${day.count === 1 ? '' : 's'} on ${fmt(day.date)}`}
+									/>
+								),
+							)}
+						</div>
+					))}
 				</div>
 			</div>
-			<script is:inline>
-				(() => {
-					for (const el of document.querySelectorAll('.activity-graph__scroll')) {
-						el.scrollLeft = el.scrollWidth;
-					}
-				})();
-			</script>
 
 			<div class="activity-graph__footer">
-				<a
-					class="activity-graph__total"
-					href={`https://github.com/${username}`}
-					target="_blank"
-					rel="noopener noreferrer"
-				>
-					{data.total.toLocaleString()} contribution{data.total === 1 ? '' : 's'} on <span class="activity-graph__gh">GitHub</span>.
-				</a>
+				<p class="activity-graph__total">
+					{total} contributions in the last year on{' '}
+					<a href={`https://github.com/${username}`} target="_blank" rel="noopener noreferrer">
+						GitHub ↗
+					</a>
+				</p>
 
-				<div class="activity-graph__legend">
+				<div class="activity-graph__legend" aria-hidden="true">
 					<span>Less</span>
-					<span class="cell cell--0" />
-					<span class="cell cell--1" />
-					<span class="cell cell--2" />
-					<span class="cell cell--3" />
-					<span class="cell cell--4" />
+					<i />
+					<i class="l1" />
+					<i class="l2" />
+					<i class="l3" />
+					<i class="l4" />
 					<span>More</span>
 				</div>
 			</div>
@@ -146,156 +119,148 @@ const dayLabels = [
 
 <style>
 	.activity-graph {
-		--cell: 11px;
 		--gap: 3px;
-		/* monochrome ink-intensity ramp built from --page-* tokens */
-		--lvl-0: var(--page-soft);
-		--lvl-1: color-mix(in srgb, var(--page-ink) 22%, var(--page-bg));
-		--lvl-2: color-mix(in srgb, var(--page-ink) 45%, var(--page-bg));
-		--lvl-3: color-mix(in srgb, var(--page-ink) 70%, var(--page-bg));
-		--lvl-4: var(--page-ink);
-	}
-
-	.activity-graph__scroll {
-		overflow-x: auto;
-		padding-bottom: 4px;
-		scrollbar-width: thin;
-		scrollbar-color: var(--page-line) transparent;
-	}
-
-	.activity-graph__scroll::-webkit-scrollbar {
-		height: 6px;
-	}
-
-	.activity-graph__scroll::-webkit-scrollbar-thumb {
-		background: var(--page-line);
-		border-radius: 3px;
-	}
-
-	.activity-graph__scroll::-webkit-scrollbar-track {
-		background: transparent;
+		--label: 16px;
+		--leaf: #5d7a4e;
+		container-type: inline-size;
 	}
 
 	.activity-graph__chart {
-		display: grid;
-		grid-template-columns: auto 1fr;
-		grid-template-rows: auto auto;
-		gap: 4px 6px;
-		width: max-content;
+		display: flex;
+		gap: 8px;
 	}
 
-	.activity-graph__months {
-		grid-column: 2;
-		grid-row: 1;
-		display: grid;
-		grid-template-columns: repeat(var(--cols), var(--cell));
-		column-gap: var(--gap);
+	.activity-graph__days,
+	.week__month {
 		color: var(--page-muted);
 		font-family: 'Space Mono', monospace;
 		font-size: 10px;
 		line-height: 1;
 	}
 
-	.activity-graph__months span {
-		grid-row: 1;
-		white-space: nowrap;
-	}
-
+	/* seven equal rows that track the cell rows beside them; Mon, Wed and Fri are rows 2, 4 and 6 */
 	.activity-graph__days {
-		grid-column: 1;
-		grid-row: 2;
-		position: sticky;
-		left: 0;
-		z-index: 1;
 		display: grid;
-		grid-template-rows: repeat(7, var(--cell));
-		row-gap: var(--gap);
-		align-content: start;
-		background: var(--page-bg);
-		color: var(--page-muted);
-		font-family: 'Space Mono', monospace;
-		font-size: 10px;
+		flex: none;
+		gap: var(--gap);
+		grid-template-rows: repeat(7, minmax(0, 1fr));
+		padding-top: calc(var(--label) + var(--gap));
 	}
 
 	.activity-graph__days span {
-		display: flex;
-		align-items: center;
-		line-height: 1;
-		padding-right: 6px;
-		background: var(--page-bg);
+		align-self: center;
 	}
 
-	.activity-graph__grid {
-		grid-column: 2;
+	.activity-graph__days span:nth-child(1) {
 		grid-row: 2;
+	}
+
+	.activity-graph__days span:nth-child(2) {
+		grid-row: 4;
+	}
+
+	.activity-graph__days span:nth-child(3) {
+		grid-row: 6;
+	}
+
+	.activity-graph__weeks {
 		display: grid;
-		grid-auto-flow: column;
-		grid-template-rows: repeat(7, var(--cell));
-		grid-auto-columns: var(--cell);
+		flex: 1;
 		gap: var(--gap);
+		grid-auto-columns: minmax(0, 1fr);
+		grid-auto-flow: column;
+		min-width: 0;
 	}
 
-	.cell {
-		width: var(--cell);
-		height: var(--cell);
+	.week {
+		display: flex;
+		flex-direction: column;
+		gap: var(--gap);
+		min-width: 0;
+	}
+
+	/* zero width so a label never widens its week; the text overflows to the right */
+	.week__month {
+		flex: none;
+		height: var(--label);
+		white-space: nowrap;
+		width: 0;
+	}
+
+	.activity-graph i {
+		aspect-ratio: 1;
+		background: var(--page-soft);
 		border-radius: 2px;
-		background: var(--lvl-0);
-		outline: 1px solid color-mix(in srgb, var(--page-ink) 6%, transparent);
-		outline-offset: -1px;
+		display: block;
 	}
 
-	.cell--1 {
-		background: var(--lvl-1);
+	.activity-graph .l1 {
+		background: color-mix(in srgb, var(--leaf) 28%, var(--page-bg));
 	}
-	.cell--2 {
-		background: var(--lvl-2);
+
+	.activity-graph .l2 {
+		background: color-mix(in srgb, var(--leaf) 52%, var(--page-bg));
 	}
-	.cell--3 {
-		background: var(--lvl-3);
+
+	.activity-graph .l3 {
+		background: color-mix(in srgb, var(--leaf) 76%, var(--page-bg));
 	}
-	.cell--4 {
-		background: var(--lvl-4);
+
+	.activity-graph .l4 {
+		background: var(--leaf);
+	}
+
+	.activity-graph .future {
+		visibility: hidden;
 	}
 
 	.activity-graph__footer {
-		display: flex;
 		align-items: center;
-		justify-content: space-between;
+		color: var(--page-muted);
+		display: flex;
 		flex-wrap: wrap;
-		gap: 8px;
-		margin-top: 10px;
+		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		gap: 8px 16px;
+		justify-content: space-between;
+		margin-top: 12px;
 	}
 
 	.activity-graph__total {
-		color: var(--page-muted);
-		font-family: 'Space Mono', monospace;
-		font-size: 11px;
-		transition: color 0.18s ease;
+		font-size: 13px;
 	}
 
-	.activity-graph__total:hover {
+	.activity-graph__total a {
+		transition: color 0.18s ease;
+		white-space: nowrap;
+	}
+
+	.activity-graph__total a:hover {
 		color: var(--page-ink);
 	}
 
-	.activity-graph__gh {
-		text-decoration: underline;
-		text-underline-offset: 2px;
+	.activity-graph__legend {
+		align-items: center;
+		display: flex;
+		font-size: 11px;
+		gap: 3px;
 	}
 
-	.activity-graph__legend {
-		display: flex;
-		align-items: center;
-		justify-content: flex-end;
-		gap: 3px;
-		color: var(--page-muted);
-		font-family: 'Space Mono', monospace;
-		font-size: 11px;
+	.activity-graph__legend i {
+		width: 10px;
 	}
 
 	.activity-graph__legend span:first-child {
 		margin-right: 3px;
 	}
+
 	.activity-graph__legend span:last-child {
 		margin-left: 3px;
+	}
+
+	/* too narrow for a legible year: keep the most recent 26 weeks */
+	@container (max-width: 560px) {
+		.week:nth-last-child(n + 27) {
+			display: none;
+		}
 	}
 </style>

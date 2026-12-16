@@ -4,6 +4,9 @@ export const siteMeta = {
 	siteUrl: 'https://imran.codes',
 	logoUrl: 'https://imran.codes/icons/android-chrome-512x512.png',
 	ogImage: 'https://imran.codes/og/default.png',
+	/** The default OG image with its dunes rolling: a six-second loop (scripts/generate-og-loop.ts). */
+	ogLoopGif: 'https://imran.codes/assets/brand/og-dunes.gif',
+	ogLoopVideo: 'https://imran.codes/assets/brand/og-dunes.mp4',
 	email: 'mohammedimran86992@gmail.com',
 	defaultTitle: 'Imran | Full Stack Developer for Hire in Bangalore | React, TypeScript, Go',
 	defaultDescription:
@@ -12,7 +15,7 @@ export const siteMeta = {
 		twitter: '@imran_vzz',
 		twitterUrl: 'https://www.twitter.com/imran_vzz',
 		github: 'https://github.com/imran-vz',
-		linkedin: 'https://www.linkedin.com/in/m0hammedimran/',
+		linkedin: 'https://www.linkedin.com/in/imran-vz/',
 	},
 	location: {
 		locality: 'Bengaluru',
@@ -34,7 +37,7 @@ export const siteMeta = {
 	],
 };
 
-/** Build a per-page dot-matrix OG image URL. */
+/** Build a per-page OG image URL. */
 export function ogImageUrl(
 	opts: { title?: string; subtitle?: string; variant?: 'default' | 'square' | 'story' } = {},
 ): string {

@@ -11,7 +11,7 @@
 		"links": {
 			"website": "https://imran.codes",
 			"github": "https://github.com/imran-vz",
-			"linkedin": "https://www.linkedin.com/in/m0hammedimran/"
+			"linkedin": "https://www.linkedin.com/in/imran-vz/"
 		},
 		"resumeSkills": {
 			"languages": ["TypeScript", "JavaScript", "Python", "Go", "Java", "Rust", "Shell"],
@@ -23,12 +23,35 @@
 		"sourceNotes": [
 			"Resume LaTeX from /Users/imran/.codex/attachments/355f5628-803c-414d-a56f-ccdaee67bcf1/pasted-text.txt",
 			"Resume extract from /Users/imran/Downloads/Mohammed_Imran-2.pdf",
-			"LinkedIn profile pulled through Chrome from https://www.linkedin.com/in/m0hammedimran/ on 2026-06-07",
+			"LinkedIn profile pulled through Chrome from https://www.linkedin.com/in/imran-vz/ on 2026-12-16",
 			"Satisfi Labs acquisition announcement for Factoreal from https://www.satisfilabs.com/blog/expanding-our-platform-satisfi-labs-acquires-factoreal",
 			"Existing site content from imran.codes"
 		]
 	},
 	"experience": [
+		{
+			"id": "inception42-senior-fullstack-engineer",
+			"company": "Inception42",
+			"parentCompany": "A G42 company",
+			"role": "Senior Fullstack Engineer",
+			"employmentType": "Full-time",
+			"locationType": "Remote",
+			"location": "Bengaluru, Karnataka, India",
+			"startDate": "2026-11",
+			"endDate": null,
+			"current": true,
+			"companyUrl": "https://inception42.ai/",
+			"linkedinUrl": "https://www.linkedin.com/company/inception-42-company",
+			"logo": "/assets/brand/companies/inception42.webp",
+			"showInPrimaryTimeline": true,
+			"sourceConfidence": "high",
+			"themes": ["Agentic AI", "Sovereign AI", "Software Infrastructure", "Software Design"],
+			"technologies": [],
+			"linkedinSkillLabels": ["Software Infrastructure", "Software Design"],
+			"shortDescription": "Building full-stack software at Inception42, G42's AI company that turns research into sovereign AI deployments for governments and enterprises.",
+			"achievementBullets": [],
+			"openQuestions": []
+		},
 		{
 			"id": "thoughtseed-lead-software-developer",
 			"company": "ThoughtSeed",
@@ -42,7 +65,7 @@
 			"current": false,
 			"companyUrl": "https://www.thoughtseed.space/",
 			"linkedinUrl": "https://www.linkedin.com/company/thought-seed-labs/",
-			"logo": "/assets/brand/companies/thoughtseed.jpg",
+			"logo": "/assets/brand/companies/thoughtseed.webp",
 			"showInPrimaryTimeline": true,
 			"companyContext": {
 				"industry": "IT Services and IT Consulting",
@@ -139,8 +162,8 @@
 			"current": false,
 			"companyUrl": "https://www.factoreal.com/",
 			"linkedinUrl": "https://www.linkedin.com/company/factoreal/",
-			"logo": "/assets/brand/companies/factoreal.svg",
-			"parentCompanyLogo": "/assets/brand/companies/satisfilabs.png",
+			"logo": "/assets/brand/companies/factoreal.webp",
+			"parentCompanyLogo": "/assets/brand/companies/satisfilabs.webp",
 			"acquisition": {
 				"acquirer": "Satisfi Labs",
 				"announcedDate": "2024-06-18",
@@ -347,7 +370,7 @@
 		{
 			"name": "Seer",
 			"alternateName": "Seer - சீர்",
-			"description": "Desktop application for media file management, metadata editing, codec detection, and re-encoding.",
+			"description": "Native macOS application for media file management, codec detection, and re-encoding.",
 			"sourceConfidence": "medium"
 		}
 	],
@@ -358,7 +381,7 @@
 			"displaySection": "open-source-projects",
 			"group": "client-work",
 			"status": "live",
-			"icon": "/assets/brand/projects/cocoacomaa.png",
+			"icon": "/assets/brand/projects/cocoacomaa.webp",
 			"description": "Live ordering site for a Bengaluru dessert brand: custom cakes, postal brownies shipped across India, paid baking workshops, and online courses, with admin and manager panels behind it.",
 			"tech": ["Next.js", "React", "TypeScript", "PostgreSQL", "Drizzle ORM", "Razorpay", "Better Auth"],
 			"url": "https://cocoacomaa.com",
@@ -366,7 +389,7 @@
 		},
 		{
 			"id": "dbunk",
-			"name": "DBUNK",
+			"name": "dbunk",
 			"displaySection": "open-source-projects",
 			"group": "apps",
 			"status": "pre-alpha",
@@ -374,23 +397,23 @@
 				"show": true,
 				"style": "subtle-chip"
 			},
-			"icon": "/assets/brand/projects/dbunk.png",
-			"description": "Native macOS database workspace built with Rust and GPUI (Zed's UI framework): browse data, run SQL, and inspect and change schemas from one keyboard-friendly window.",
+			"icon": "/assets/brand/projects/dbunk.webp",
+			"description": "Native database client for macOS built with Rust and GPUI (Zed's UI framework): browse data, run SQL, and inspect and change schemas across seven database engines from one fast, keyboard-friendly window.",
 			"tech": ["Rust", "GPUI", "PostgreSQL", "MySQL", "SQLite"],
 			"url": "https://dbunk.imran.codes",
 			"source": "github_readme"
 		},
 		{
-			"id": "guidy",
-			"name": "Guidy",
+			"id": "seer",
+			"name": "Seer",
 			"displaySection": "open-source-projects",
 			"group": "apps",
 			"status": "showcase",
-			"icon": "/assets/brand/projects/guidy.png",
-			"description": "Offline desktop speech-to-text built with Rust and GPUI: press a shortcut, speak, and the transcript is pasted into the focused app. Transcription runs on local GGUF models, and meeting notes add named speakers, summaries and Linear tickets.",
-			"tech": ["Rust", "GPUI", "gpui-kit", "transcribe.cpp", "llama.cpp"],
-			"url": "https://guidy.imran.codes",
-			"source": "github_readme_and_live_site"
+			"icon": "/assets/brand/projects/seer.webp",
+			"description": "Native Mac app built with Rust and GPUI that shows the codecs and streams inside your media files, plots their bitrate, and removes the tracks you don't need without re-encoding. It also bulk renames and batch re-encodes, with FFmpeg linked in-process.",
+			"tech": ["Rust", "GPUI", "FFmpeg", "SQLite", "macOS"],
+			"url": "https://seer.imran.codes",
+			"source": "github_readme"
 		},
 		{
 			"id": "utilify",
@@ -398,9 +421,9 @@
 			"displaySection": "open-source-projects",
 			"group": "apps",
 			"status": "showcase",
-			"icon": "/assets/brand/projects/utilify.png",
-			"description": "macOS menu-bar utilities built with Rust and GPUI: live network rates and storage, a speed test, keep awake, fan control with sensor curves, and a CyberChef-style data workbench.",
-			"tech": ["Rust", "GPUI", "macOS", "IOKit"],
+			"icon": "/assets/brand/projects/utilify.webp",
+			"description": "macOS menu-bar utilities built with Rust and Rune: live network rates and storage, a speed test, keep awake, fan control with sensor curves, and a CyberChef-style data workbench.",
+			"tech": ["Rust", "Rune", "macOS", "IOKit"],
 			"url": "https://utilify.imran.codes",
 			"source": "github_readme"
 		},
@@ -432,11 +455,26 @@
 		"notes": "Use screenshots, repo media, or generated visuals for showcase projects where available."
 	},
 	"languagesFromLinkedIn": [
-		{ "name": "Tamil", "proficiency": "Native or bilingual proficiency" },
-		{ "name": "Kannada", "proficiency": "Native or bilingual proficiency" },
-		{ "name": "Hindi", "proficiency": "Native or bilingual proficiency" },
-		{ "name": "English", "proficiency": "Professional working proficiency" },
-		{ "name": "Spanish", "proficiency": "Elementary proficiency" }
+		{
+			"name": "Tamil",
+			"proficiency": "Native or bilingual proficiency"
+		},
+		{
+			"name": "Kannada",
+			"proficiency": "Native or bilingual proficiency"
+		},
+		{
+			"name": "Hindi",
+			"proficiency": "Native or bilingual proficiency"
+		},
+		{
+			"name": "English",
+			"proficiency": "Professional working proficiency"
+		},
+		{
+			"name": "Spanish",
+			"proficiency": "Elementary proficiency"
+		}
 	],
 	"positioningDrafts": {
 		"compact": "Senior full-stack developer in Bengaluru building data-intensive products, IoT platforms, AI automation systems, and internal tools across TypeScript, React, Go, Rust, Kafka, and PostgreSQL.",

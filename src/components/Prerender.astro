@@ -1,0 +1,17 @@
+---
+/**
+ * Speculation rules: the browser prerenders an internal page when the visitor
+ * hovers or starts pressing its link, so the navigation itself is instant.
+ * Declarative JSON, ignored by browsers that do not support it.
+ */
+const rules = {
+	prerender: [
+		{
+			where: { and: [{ href_matches: '/*' }, { not: { href_matches: '/*.pdf' } }] },
+			eagerness: 'moderate',
+		},
+	],
+};
+---
+
+<script is:inline type="speculationrules" set:html={JSON.stringify(rules)} />
