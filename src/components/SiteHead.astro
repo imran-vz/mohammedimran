@@ -33,17 +33,13 @@ const { display = false } = Astro.props;
 		z-index: -1;
 	}
 
-	/* the wordmark link lays out its mark; :has() outranks each page's own .logo rule */
+	/* the home link is the mark alone; :has() outranks each page's own .logo rule */
 	.logo:has(.site-mark) {
-		align-items: center;
 		display: inline-flex;
-		gap: 8px;
 	}
 
 	.site-mark {
-		border-radius: 4px;
-		flex: none;
-		height: 18px;
-		width: 18px;
+		height: 24px;
+		width: 24px;
 	}
 </style>
