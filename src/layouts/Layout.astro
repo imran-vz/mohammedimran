@@ -5,7 +5,7 @@ import Navbar from '../components/Navbar.astro';
 import SiteHead from '../components/SiteHead.astro';
 import { agentToolDefinitions } from '../config/agent-discovery';
 import { buildPersonSchema, buildSiteNavigationSchema, buildWebsiteSchema } from '../config/schema';
-import { siteMeta } from '../config/siteMeta';
+import { profileUrls, siteMeta } from '../config/siteMeta';
 
 inject();
 
@@ -52,21 +52,17 @@ const navigationSchema = buildSiteNavigationSchema([
 
         <title>{title}</title>
         <meta name="description" content={description} />
-        <meta
-            name="keywords"
-            content="Imran, Imran developer, React developer, TypeScript expert, GoLang developer, Full Stack Developer Bengaluru, imran-vz, Senior Developer India, React Bengaluru, Remote Developer"
-        />
-        <meta name="author" content={siteMeta.brandLong} />
+        <meta name="author" content={siteMeta.fullName} />
         <meta name="application-name" content={siteMeta.brandShort} />
         <meta name="apple-mobile-web-app-title" content={siteMeta.brandShort} />
-        <link rel="author" href="https://www.linkedin.com/in/imran-vz" />
+        {profileUrls.map((href) => <link rel="me" href={href} />)}
         <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
         <meta name="googlebot" content="index, follow" />
         <meta name="color-scheme" content="light" />
 
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:site" content="@imran_vzz" />
-        <meta name="twitter:creator" content="@imran_vzz" />
+        <meta name="twitter:site" content="@imran_vz" />
+        <meta name="twitter:creator" content="@imran_vz" />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={image} />
@@ -80,7 +76,7 @@ const navigationSchema = buildSiteNavigationSchema([
         <meta property="og:image:type" content="image/png" />
         <meta property="og:image:width" content="1200" />
         <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="Imran - Full Stack Developer" />
+        <meta property="og:image:alt" content="Mohammed Imran, full stack developer and software engineer" />
         <meta property="og:locale" content="en_IN" />
 
         <script

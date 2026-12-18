@@ -69,7 +69,10 @@ export const agentToolDefinitions = [
 ];
 
 export const siteSummary = {
-	name: siteMeta.brandLong,
+	name: siteMeta.fullName,
+	preferredName: siteMeta.brandShort,
+	handle: siteMeta.handle,
+	jobTitle: siteMeta.jobTitle,
 	url: siteUrl,
 	description: siteMeta.defaultDescription,
 	location: siteMeta.location,

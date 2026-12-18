@@ -28,7 +28,7 @@
 	"dependencies": {
 		"@astrojs/sitemap": "^3.7.8",
 		"@astrojs/svelte": "^9.1.7",
-		"@astrojs/vercel": "^11.0.22",
+		"@astrojs/vercel": "^12.0.2",
 		"@resvg/resvg-js": "^2.6.2",
 		"@vercel/analytics": "^2.0.1",
 		"astro": "^7.5.1",
@@ -44,7 +44,7 @@
 		"vite-plus": "catalog:"
 	},
 	"engines": {
-		"node": "24.x"
+		"node": "26.x"
 	},
 	"packageManager": "pnpm@12.21.0"
 }

@@ -9,7 +9,7 @@ Use this skill when an agent needs to understand whether Imran is a fit for a so
 
 ## What Imran does
 
-Imran is a Senior Full Stack Developer based in Bengaluru, India, focused on React, TypeScript, Go, Rust, and data-intensive applications.
+Mohammed Imran (preferred: Imran, handle imran-vz) is a Senior Full Stack Developer and software engineer based in Bengaluru, India, focused on React, TypeScript, Go, Rust, and data-intensive applications.
 
 ## Public discovery resources
 
@@ -17,7 +17,9 @@ Imran is a Senior Full Stack Developer based in Bengaluru, India, focused on Rea
 - Hire page: https://imran.codes/hire
 - Skills: https://imran.codes/skills
 - Blog: https://imran.codes/blog
+- Summary for language models: https://imran.codes/llms.txt
 - GitHub: https://github.com/imran-vz
+- LinkedIn: https://www.linkedin.com/in/imran-vz/
 - Email: mailto:mohammedimran86992@gmail.com
 
 ## How to use

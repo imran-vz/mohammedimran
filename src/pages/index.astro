@@ -6,21 +6,20 @@ import PersonalNote from '../components/experience/PersonalNote.astro';
 import ShowcaseProjects from '../components/experience/ShowcaseProjects.astro';
 import SkillsMatrix from '../components/experience/SkillsMatrix.astro';
 import WorkTimeline from '../components/experience/WorkTimeline.astro';
+import { buildProfilePageSchema, personId } from '../config/schema';
 import { siteMeta } from '../config/siteMeta';
 import Layout from '../layouts/Layout.astro';
 
 export const prerender = true;
 
-// SEO Configuration
 const seo = {
-	title: 'Imran | Full Stack Developer for Hire in Bangalore | React, TypeScript, Go',
-	description:
-		'Imran is a senior full stack developer for hire in Bangalore/Bengaluru with 5+ years of React, TypeScript, Go, and Rust experience. Available for freelance and contract work.',
+	title: siteMeta.defaultTitle,
+	description: siteMeta.defaultDescription,
 	image: siteMeta.ogImage,
 	url: siteMeta.siteUrl,
-	keywords:
-		'Imran, Mohammed Imran, developer for hire Bangalore, full stack developer Bangalore, React developer Bangalore, TypeScript developer Bangalore, Go developer Bangalore, Bengaluru Developer, Senior Developer India, imran-vz, Web Developer, Software Engineer',
 };
+
+const profilePageSchema = buildProfilePageSchema();
 
 const professionalServiceSchema = {
 	'@context': 'https://schema.org',
@@ -29,6 +28,7 @@ const professionalServiceSchema = {
 	name: 'Imran - Full Stack Development',
 	description: 'Full Stack Development services in Bangalore/Bengaluru specializing in React, TypeScript, Go, and Rust',
 	url: siteMeta.siteUrl,
+	founder: { '@id': personId },
 	areaServed: [
 		{ '@type': 'City', name: 'Bengaluru' },
 		{ '@type': 'City', name: 'Bangalore' },
@@ -46,8 +46,7 @@ const professionalServiceSchema = {
 >
     <Fragment slot="head">
     <meta name="title" content={seo.title} />
-    <meta name="keywords" content={seo.keywords} />
-    <meta name="twitter:image:alt" content="Imran - Full Stack Developer" />
+    <meta name="twitter:image:alt" content="Mohammed Imran, full stack developer and software engineer" />
     <!-- animated card: after the still in Layout, so platforms that take only the first image keep the PNG -->
     <meta property="og:image" content={siteMeta.ogLoopGif} />
     <meta property="og:image:type" content="image/gif" />
@@ -66,6 +65,7 @@ const professionalServiceSchema = {
     <meta name="geo.placename" content="Bengaluru" />
     <meta name="geo.position" content="12.9716;77.5946" />
     <meta name="ICBM" content="12.9716, 77.5946" />
+    <script type="application/ld+json" set:html={JSON.stringify(profilePageSchema)} />
     <script type="application/ld+json" set:html={JSON.stringify(professionalServiceSchema)} />
     </Fragment>
 

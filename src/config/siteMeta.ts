@@ -1,6 +1,13 @@
 export const siteMeta = {
+	/** The preferred name: used for the brand, headings, and bylines. */
 	brandShort: 'Imran',
 	brandLong: 'Imran',
+	/** Full legal name, as it appears on LinkedIn and other first/last-name platforms. */
+	fullName: 'Mohammed Imran',
+	/** Handle shared across GitHub, GitLab, and LinkedIn. */
+	handle: 'imran-vz',
+	/** Portrait for the Person entity (public/imran.jpg, exported from src/assets/imran.png). */
+	portraitUrl: 'https://imran.codes/imran.jpg',
 	siteUrl: 'https://imran.codes',
 	logoUrl: 'https://imran.codes/icons/android-chrome-512x512.png',
 	ogImage: 'https://imran.codes/og/default.png',
@@ -8,34 +15,35 @@ export const siteMeta = {
 	ogLoopGif: 'https://imran.codes/assets/brand/og-dunes.gif',
 	ogLoopVideo: 'https://imran.codes/assets/brand/og-dunes.mp4',
 	email: 'mohammedimran86992@gmail.com',
-	defaultTitle: 'Imran | Full Stack Developer for Hire in Bangalore | React, TypeScript, Go',
+	defaultTitle: 'Mohammed Imran | Full Stack Developer & Software Engineer',
 	defaultDescription:
-		'Imran is a senior full stack developer for hire in Bangalore/Bengaluru with 5+ years of React, TypeScript, Go, and Rust experience. Available for freelance and contract work.',
+		'Mohammed Imran (preferred: Imran) is a senior full stack developer and software engineer in Bengaluru, India, with 5+ years of TypeScript, React, Go, and Python experience. Available for freelance and contract work.',
+	jobTitle: 'Senior Full Stack Developer',
 	social: {
-		twitter: '@imran_vzz',
-		twitterUrl: 'https://www.twitter.com/imran_vzz',
+		twitter: '@imran_vz',
+		twitterUrl: 'https://x.com/imran_vz',
 		github: 'https://github.com/imran-vz',
 		linkedin: 'https://www.linkedin.com/in/imran-vz/',
+		bluesky: 'https://bsky.app/profile/imran.codes',
+		instagram: 'https://www.instagram.com/imran.vz',
 	},
 	location: {
 		locality: 'Bengaluru',
 		region: 'Karnataka',
 		country: 'India',
 	},
-	alternateNames: [
-		'Imran',
-		'Imran Developer',
-		'Imran Go Developer',
-		'imran-vz',
-		'Bangalore Full Stack Developer',
-		'Bengaluru Full Stack Developer',
-		'Developer for Hire in Bangalore',
-		'Lead Developer Bangalore',
-		'Software Developer Bangalore',
-		'Remote Full Stack Developer',
-		'Remote Lead Developer India',
-	],
+	/** Names only. Search engines read these as aliases of the person, so keywords do not belong here. */
+	alternateNames: ['Imran', 'imran-vz'],
 };
+
+/** Every profile that belongs to the person: feeds `sameAs` and the `rel="me"` links. */
+export const profileUrls = [
+	siteMeta.social.github,
+	siteMeta.social.linkedin,
+	siteMeta.social.twitterUrl,
+	siteMeta.social.bluesky,
+	siteMeta.social.instagram,
+];
 
 /** Build a per-page OG image URL. */
 export function ogImageUrl(

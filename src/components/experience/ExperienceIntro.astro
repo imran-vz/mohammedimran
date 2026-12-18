@@ -6,7 +6,12 @@ const { profile } = experience;
 
 <section class="exp-intro" aria-labelledby="profile-name">
 	<p class="exp-intro__eyebrow">{profile.location} · Remote-friendly</p>
-	<h1 id="profile-name" class="exp-intro__name">{profile.preferredName ?? profile.name}</h1>
+	<h1 id="profile-name" class="exp-intro__name">
+		{profile.name}{' '}
+		{profile.preferredName !== profile.name && (
+			<span class="exp-intro__aka">(preferred: {profile.preferredName})</span>
+		)}
+	</h1>
 	<p class="exp-intro__headline">{profile.displayHeadline} building things that ship.</p>
 	<p class="exp-intro__subheadline">{profile.supportingHeadline}</p>
 </section>
@@ -32,6 +37,14 @@ const { profile } = experience;
 		letter-spacing: -0.03em;
 		line-height: 1.1;
 		margin-bottom: 14px;
+	}
+
+	.exp-intro__aka {
+		color: var(--page-muted);
+		font-size: 0.45em;
+		font-weight: 500;
+		letter-spacing: 0;
+		white-space: nowrap;
 	}
 
 	.exp-intro__headline {

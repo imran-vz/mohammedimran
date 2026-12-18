@@ -1,28 +1,12 @@
-import { siteMeta } from './siteMeta';
+import { getPrimaryTimeline } from '../lib/experience';
+import { profileUrls, siteMeta } from './siteMeta';
 
-const personAlternateNames = [
-	...siteMeta.alternateNames,
-	'Mohammed Imran',
-	'Mohammed Imran Developer',
-	'developer Imran',
-	'developer Mohammed imran',
-	'Mohammed Imran Developer Bengaluru',
-	'Mohammed Imran Developer Bangalore',
-	'developer for hire Bangalore',
-	'full stack developer Bangalore',
-	'react developer Bangalore',
-	'bengaluru developer',
-	'bengaluru developer Mohammed Imran',
-	'bengaluru developer Mohammed',
-	'bengaluru developer Imran',
-	'lead developer Bangalore',
-	'lead dev for hire',
-	'software developer Bangalore',
-	'software developer Bengaluru',
-	'remote full stack developer',
-	'remote lead developer India',
-	'hire lead developer',
-];
+/** One node per entity: every page points at these ids so search engines merge them into a single person and site. */
+export const personId = `${siteMeta.siteUrl}/#person`;
+export const websiteId = `${siteMeta.siteUrl}/#website`;
+
+/** A reference to the Person node, with the name repeated for parsers that do not follow ids. */
+export const personRef = { '@type': 'Person', '@id': personId, name: siteMeta.fullName, url: siteMeta.siteUrl };
 
 const personKnowsAbout = [
 	'React',
@@ -38,27 +22,23 @@ const personKnowsAbout = [
 	'Technical Leadership',
 ];
 
-function personDescription(overrides?: { description?: string }) {
-	return overrides?.description ?? siteMeta.defaultDescription;
-}
-
-function personImage(overrides?: { imageUrl?: string }) {
-	return overrides?.imageUrl ?? siteMeta.logoUrl;
-}
-
-export function buildPersonSchema(overrides?: { description?: string; imageUrl?: string }) {
+function personNode(overrides?: { description?: string; imageUrl?: string }) {
+	const currentRole = getPrimaryTimeline().find((entry) => entry.current);
 	return {
-		'@context': 'https://schema.org',
 		'@type': 'Person',
-		name: siteMeta.brandShort,
-		alternateName: personAlternateNames,
-		jobTitle: ['Lead Developer', 'Senior Full Stack Developer', 'Software Developer'],
-		description: personDescription(overrides),
+		'@id': personId,
+		name: siteMeta.fullName,
+		alternateName: siteMeta.alternateNames,
+		jobTitle: siteMeta.jobTitle,
+		description: overrides?.description ?? siteMeta.defaultDescription,
 		url: siteMeta.siteUrl,
-		image: personImage(overrides),
-		email: 'mohammedimran86992@gmail.com',
-		sameAs: [siteMeta.social.github, siteMeta.social.linkedin],
+		image: overrides?.imageUrl ?? siteMeta.portraitUrl,
+		email: siteMeta.email,
+		sameAs: profileUrls,
 		knowsAbout: personKnowsAbout,
+		...(currentRole && {
+			worksFor: { '@type': 'Organization', name: currentRole.company, url: currentRole.companyUrl },
+		}),
 		address: {
 			'@type': 'PostalAddress',
 			addressLocality: siteMeta.location.locality,
@@ -68,17 +48,35 @@ export function buildPersonSchema(overrides?: { description?: string; imageUrl?:
 	};
 }
 
+export function buildPersonSchema(overrides?: { description?: string; imageUrl?: string }) {
+	return { '@context': 'https://schema.org', ...personNode(overrides) };
+}
+
 export function buildWebsiteSchema(overrides?: { description?: string }) {
 	return {
 		'@context': 'https://schema.org',
 		'@type': 'WebSite',
-		name: `${siteMeta.brandShort} - Developer Portfolio`,
+		'@id': websiteId,
+		name: siteMeta.brandShort,
+		alternateName: [siteMeta.fullName, 'imran.codes'],
 		url: siteMeta.siteUrl,
 		description: overrides?.description ?? siteMeta.defaultDescription,
-		author: {
-			'@type': 'Person',
-			name: siteMeta.brandShort,
-		},
+		author: personRef,
+		publisher: personRef,
+	};
+}
+
+/** Marks the home page as the profile of the person, which is what lets a name search resolve to this site. */
+export function buildProfilePageSchema() {
+	return {
+		'@context': 'https://schema.org',
+		'@type': 'ProfilePage',
+		'@id': `${siteMeta.siteUrl}/#profile`,
+		url: siteMeta.siteUrl,
+		name: siteMeta.defaultTitle,
+		isPartOf: { '@id': websiteId },
+		about: { '@id': personId },
+		mainEntity: { '@id': personId },
 	};
 }
 
@@ -128,17 +126,8 @@ export function buildArticleSchema(props: ArticleSchemaProps) {
 		description: props.description,
 		datePublished: props.datePublished,
 		...(props.dateModified && { dateModified: props.dateModified }),
-		author: {
-			'@type': 'Person',
-			name: siteMeta.brandShort,
-			url: siteMeta.siteUrl,
-			jobTitle: 'Senior Full Stack Developer',
-		},
-		publisher: {
-			'@type': 'Person',
-			name: siteMeta.brandShort,
-			url: siteMeta.siteUrl,
-		},
+		author: personRef,
+		publisher: personRef,
 		mainEntityOfPage: {
 			'@type': 'WebPage',
 			'@id': props.canonicalUrl,
@@ -154,10 +143,7 @@ export function buildHowToSchema(title: string, description: string) {
 		'@type': 'HowTo',
 		name: title,
 		description,
-		author: {
-			'@type': 'Person',
-			name: siteMeta.brandShort,
-		},
+		author: personRef,
 	};
 }
 
@@ -176,18 +162,7 @@ export function buildServiceSchema(props: ServiceSchemaProps) {
 		name: `${siteMeta.brandShort} - ${props.title}`,
 		description: props.description,
 		url: props.canonicalUrl,
-		provider: {
-			'@type': 'Person',
-			name: siteMeta.brandShort,
-			jobTitle: 'Senior Full Stack Developer',
-			url: siteMeta.siteUrl,
-			address: {
-				'@type': 'PostalAddress',
-				addressLocality: siteMeta.location.locality,
-				addressRegion: siteMeta.location.region,
-				addressCountry: siteMeta.location.country,
-			},
-		},
+		provider: personRef,
 		areaServed: props.isLocal
 			? [
 					{ '@type': 'City', name: 'Bengaluru' },
