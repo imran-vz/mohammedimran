@@ -29,6 +29,16 @@ turndown.addRule('spaceSeparatedSpans', {
 const extractContentHtml = (html) =>
 	html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? html.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? html;
 
+// Advertises the site search to agents reading the Markdown copy; mirrors the agent:* meta tags in SiteHead.astro.
+const agentMeta = (html, name) => html.match(new RegExp(`<meta name="agent:${name}" content="([^"]*)"`))?.[1];
+const agentFrontMatter = (html) => {
+	const entries = ['instructions', 'endpoint', 'method', 'documentation']
+		.map((name) => [name, agentMeta(html, name)])
+		.filter(([, value]) => value);
+	if (entries.length === 0) return '';
+	return `---\nagent:\n${entries.map(([name, value]) => `  ${name}: ${JSON.stringify(value)}`).join('\n')}\n---\n\n`;
+};
+
 const escapeRegex = (value) => value.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 async function findPages(dir) {
@@ -45,7 +55,8 @@ const routes = [];
 for (const file of await findPages(STATIC_DIR)) {
 	// "blog/my-post" for static/blog/my-post/index.html, "" for the home page
 	const pagePath = relative(STATIC_DIR, dirname(file)).split(sep).join('/');
-	const markdown = `${turndown.turndown(extractContentHtml(await readFile(file, 'utf8'))).trim()}\n`;
+	const html = await readFile(file, 'utf8');
+	const markdown = `${agentFrontMatter(html)}${turndown.turndown(extractContentHtml(html)).trim()}\n`;
 	const target = `${MARKDOWN_DIR}/${pagePath || 'index'}.md`;
 
 	await mkdir(dirname(join(STATIC_DIR, target)), { recursive: true });
