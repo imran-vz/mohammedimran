@@ -5,12 +5,12 @@
  * dithered dunes from the site's backdrop along the bottom.
  * Three variants: default (1200×630), square (1080×1080), story (1080×1920).
  */
-import { BG, FONT_MONO, INK, MUTED } from './constants';
+import { siteMeta } from '../../config/siteMeta';
+import { experience } from '../experience';
+import { BG, FONT_MONO, INK, MUTED, OG_CARD } from './constants';
 import { atkinson, cellsToPath, duneTones } from './dunes';
 
-export type OgVariant = 'default' | 'square' | 'story';
-
-export interface OgInput {
+interface OgInput {
 	variant: OgVariant;
 	/** The site mark as an SVG document (public/favicon.svg). */
 	mark: string;
@@ -37,8 +37,7 @@ interface Frame {
 
 export const OG_FRAMES = {
 	default: {
-		w: 1200,
-		h: 630,
+		...OG_CARD,
 		pad: 64,
 		headline: 232,
 		nameSize: 116,
@@ -69,7 +68,9 @@ export const OG_FRAMES = {
 		subSize: 28,
 		duneUnit: 520,
 	},
-} satisfies Record<OgVariant, Frame>;
+} satisfies Record<string, Frame>;
+
+export type OgVariant = keyof typeof OG_FRAMES;
 
 const escapeXml = (text: string) =>
 	text.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&apos;' })[c] ?? c);
@@ -106,8 +107,16 @@ export function buildOgOverlay({ variant, mark, title, subtitle }: OgInput): str
 	const top = F.pad - 12;
 	const parts = [
 		mark.replace('<svg ', `<svg x="${F.pad}" y="${top}" width="48" height="48" `),
-		mono(F.pad + 64, top + 33, 22, 700, INK, 'IMRAN.CODES', 'letter-spacing="1"'),
-		mono(F.w - F.pad, top + 33, 20, 400, MUTED, 'Bengaluru, India', 'text-anchor="end"'),
+		mono(F.pad + 64, top + 33, 22, 700, INK, siteMeta.host.toUpperCase(), 'letter-spacing="1"'),
+		mono(
+			F.w - F.pad,
+			top + 33,
+			20,
+			400,
+			MUTED,
+			`${siteMeta.location.locality}, ${siteMeta.location.country}`,
+			'text-anchor="end"',
+		),
 	];
 
 	let cursor = F.headline;
@@ -121,13 +130,13 @@ export function buildOgOverlay({ variant, mark, title, subtitle }: OgInput): str
 		}
 		cursor -= F.titleSize * 0.4;
 	} else {
-		parts.push(mono(F.pad - 6, cursor, F.nameSize, 700, INK, 'Imran', 'letter-spacing="-4"'));
+		parts.push(mono(F.pad - 6, cursor, F.nameSize, 700, INK, siteMeta.brandShort, 'letter-spacing="-4"'));
 		cursor += F.roleSize * 1.76;
-		parts.push(mono(F.pad, cursor, F.roleSize, 700, INK, 'Senior Full-Stack Developer'));
+		parts.push(mono(F.pad, cursor, F.roleSize, 700, INK, experience.profile.displayHeadline));
 		cursor += F.subSize * 1.9;
 	}
 
-	const sub = subtitle ?? (title ? undefined : 'React · TypeScript · Go · Rust');
+	const sub = subtitle ?? (title ? undefined : siteMeta.coreStack.join(' · '));
 	if (sub) parts.push(mono(F.pad, cursor, F.subSize, 400, MUTED, sub));
 
 	return parts.join('\n');

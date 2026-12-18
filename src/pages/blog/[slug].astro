@@ -1,28 +1,363 @@
 ---
-import { getCollection, render } from 'astro:content';
-import { ogImageUrl } from '../../config/siteMeta';
-import BlogPost from '../../layouts/BlogPost.astro';
+import { render } from 'astro:content';
+import ActionLink from '../../components/ActionLink.astro';
+import FaqList from '../../components/FaqList.astro';
+import PageHero from '../../components/PageHero.astro';
+import SectionHeader from '../../components/SectionHeader.astro';
+import { sitePages } from '../../config/navigation';
+import { absoluteUrl, coreStackPhrase, siteMeta } from '../../config/siteMeta';
+import Layout from '../../layouts/Layout.astro';
+import { blogPostUrl, formatPostDate, getPosts } from '../../lib/blog';
+import { buildArticleSchema, buildBreadcrumbSchema, buildFaqSchema, buildHowToSchema } from '../../lib/schema';
 
 export const prerender = true;
 
-export const getStaticPaths = async () =>
-	(await getCollection('blog')).map((post) => ({ params: { slug: post.id }, props: { post } }));
+export const getStaticPaths = async () => (await getPosts()).map((post) => ({ params: { slug: post.id }, props: { post } }));
 
 const { post } = Astro.props;
-
+const { title, description, pubDate, updatedDate, tags, faq, howTo } = post.data;
 const { Content } = await render(post);
 
-const ogImage = ogImageUrl({ title: post.data.title, subtitle: 'imran.codes/blog' });
+const url = blogPostUrl(post);
+const blogUrl = absoluteUrl(sitePages.blog.href);
+const published = pubDate.toISOString();
+const updated = updatedDate?.toISOString();
+
+const schemas = [
+	buildArticleSchema({ title, description, datePublished: published, dateModified: updated, tags, canonicalUrl: url }),
+	howTo && buildHowToSchema(title, description),
+	buildFaqSchema(faq),
+	buildBreadcrumbSchema([
+		{ name: sitePages.blog.label, url: blogUrl },
+		{ name: title, url },
+	]),
+];
 ---
 
-<BlogPost
-	title={post.data.title}
-	description={post.data.description}
-	pubDate={post.data.pubDate}
-	updatedDate={post.data.updatedDate}
-	tags={post.data.tags}
-	faq={post.data.faq}
-	image={ogImage}
+<Layout
+	type="article"
+	title={title}
+	description={description}
+	card={{ title, subtitle: `${siteMeta.host}${sitePages.blog.href}` }}
+	schemas={schemas}
 >
-	<Content />
-</BlogPost>
+	<Fragment slot="head">
+		<meta property="article:published_time" content={published} />
+		{updated && <meta property="article:modified_time" content={updated} />}
+		{tags.map((tag) => <meta property="article:tag" content={tag} />)}
+	</Fragment>
+
+	<PageHero title={title} description={description}>
+		<nav slot="eyebrow" class="breadcrumb" aria-label="Breadcrumb">
+			<a href={sitePages.home.href}>{sitePages.home.label}</a>
+			<span>/</span>
+			<a href={sitePages.blog.href}>{sitePages.blog.label}</a>
+			<span>/</span>
+			<span>{title}</span>
+		</nav>
+
+		{tags.length > 0 && (
+			<div slot="eyebrow" class="tags">
+				{tags.map((tag) => <span class="tag tag--large">{tag}</span>)}
+			</div>
+		)}
+
+		<div slot="footer" class="meta">
+			<div class="meta-item">
+				<span class="meta-label">Author</span>
+				<span class="meta-value">{siteMeta.brandShort}</span>
+			</div>
+			<div class="meta-item">
+				<span class="meta-label">Published</span>
+				<time class="meta-value" datetime={published}>{formatPostDate(pubDate)}</time>
+			</div>
+			{updatedDate && (
+				<div class="meta-item">
+					<span class="meta-label">Updated</span>
+					<time class="meta-value" datetime={updated}>{formatPostDate(updatedDate)}</time>
+				</div>
+			)}
+		</div>
+	</PageHero>
+
+	<article class="section prose">
+		<Content />
+	</article>
+
+	{faq.length > 0 && (
+		<section class="section post-section">
+			<SectionHeader title="FAQ" count={faq.length} />
+			<FaqList items={faq} />
+		</section>
+	)}
+
+	<section class="section post-section author">
+		<div>
+			<p class="author-label">Written by</p>
+			<h3 class="author-name">{siteMeta.brandShort}</h3>
+			<p class="author-role">{siteMeta.jobTitle}</p>
+			<p class="body-text author-bio">
+				Building data-intensive applications with {coreStackPhrase}. Based in {siteMeta.location.locality}, available
+				worldwide.
+			</p>
+			<div class="author-links">
+				<ActionLink href={siteMeta.social.github}>GitHub ↗</ActionLink>
+				<ActionLink href={siteMeta.social.linkedin}>LinkedIn ↗</ActionLink>
+			</div>
+		</div>
+		<ActionLink href={sitePages.blog.href}>← All posts</ActionLink>
+	</section>
+</Layout>
+
+<style>
+	.breadcrumb {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 8px;
+		margin-bottom: 18px;
+		color: var(--page-muted);
+		font-family: var(--font-sans);
+		font-size: 12px;
+		overflow-wrap: anywhere;
+	}
+
+	.breadcrumb a:hover {
+		color: var(--page-ink);
+	}
+
+	.tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+		margin-bottom: 20px;
+	}
+
+	.meta {
+		margin-top: 28px;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 30px;
+		padding-top: 20px;
+		border-top: 1px solid var(--page-line);
+	}
+
+	.meta-item {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		color: var(--page-muted);
+		font-family: var(--font-sans);
+	}
+
+	.meta-label {
+		font-size: 11px;
+	}
+
+	.meta-value {
+		font-size: 13px;
+		font-weight: 600;
+	}
+
+	.post-section {
+		margin-top: 28px;
+		padding-top: 28px;
+		border-top: 1px solid var(--page-line);
+	}
+
+	.author {
+		display: grid;
+		grid-template-columns: 1fr auto;
+		gap: 40px;
+		align-items: center;
+	}
+
+	.author-label {
+		margin-bottom: 8px;
+		color: var(--page-muted);
+		font-family: var(--font-sans);
+		font-size: 11px;
+	}
+
+	.author-name {
+		margin-bottom: 4px;
+		font-family: var(--font-sans);
+		font-size: 1.28rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+	}
+
+	.author-role {
+		margin-bottom: 12px;
+		color: var(--page-muted);
+		font-family: var(--font-sans);
+		font-size: 13px;
+	}
+
+	.author-bio {
+		max-width: 600px;
+	}
+
+	.author-links {
+		display: flex;
+		gap: 12px;
+		margin-top: 16px;
+	}
+
+	@media (max-width: 600px) {
+		.meta {
+			gap: 16px;
+			padding-top: 16px;
+		}
+
+		.author {
+			grid-template-columns: 1fr;
+			gap: 20px;
+		}
+	}
+</style>
+
+<style is:global>
+	/* Markdown output is rendered by <Content />, outside this component's scope */
+	.prose {
+		color: var(--page-ink);
+		font-family: var(--font-sans);
+		font-size: 15px;
+		line-height: 1.8;
+		overflow-wrap: break-word;
+	}
+
+	.prose p,
+	.prose ul,
+	.prose ol,
+	.prose blockquote,
+	.prose table {
+		margin-bottom: 16px;
+	}
+
+	.prose h2 {
+		margin: 40px 0 10px;
+		font-size: 1.28rem;
+		font-weight: 700;
+		line-height: 1.4;
+		letter-spacing: -0.02em;
+	}
+
+	.prose h3 {
+		margin: 28px 0 8px;
+		font-size: 1.05rem;
+		font-weight: 650;
+		line-height: 1.5;
+	}
+
+	.prose h4 {
+		margin: 24px 0 6px;
+		font-size: 15px;
+		font-weight: 650;
+	}
+
+	.prose a {
+		text-decoration: underline;
+		text-decoration-color: var(--page-faint);
+		text-underline-offset: 3px;
+		transition: text-decoration-color 0.18s ease;
+	}
+
+	.prose a:hover {
+		text-decoration-color: currentColor;
+	}
+
+	.prose strong {
+		font-weight: 650;
+	}
+
+	.prose code {
+		border-radius: 4px;
+		padding: 2px 5px;
+		background: var(--page-soft);
+		font-family: var(--font-mono);
+		font-size: 0.85em;
+	}
+
+	.prose pre {
+		margin: 20px 0;
+		border: 1px solid var(--page-line);
+		border-radius: 8px;
+		padding: 16px 18px;
+		overflow-x: auto;
+		font-size: 13px;
+		line-height: 1.65;
+	}
+
+	.prose pre code {
+		padding: 0;
+		background: none;
+		font-size: inherit;
+		counter-reset: line;
+	}
+
+	.prose pre.line-numbers .line::before {
+		counter-increment: line;
+		content: counter(line);
+		display: inline-block;
+		width: 2ch;
+		margin-right: 18px;
+		color: var(--page-faint);
+		text-align: right;
+		user-select: none;
+	}
+
+	.prose ul,
+	.prose ol {
+		padding-left: 22px;
+	}
+
+	.prose li {
+		margin-bottom: 6px;
+		padding-left: 4px;
+	}
+
+	.prose li::marker {
+		color: var(--page-muted);
+	}
+
+	.prose blockquote {
+		border-left: 3px solid var(--page-ink);
+		padding: 2px 0 2px 16px;
+	}
+
+	.prose blockquote p {
+		margin-bottom: 0;
+	}
+
+	.prose hr {
+		margin: 32px 0;
+		border: 0;
+		border-top: 1px solid var(--page-line);
+	}
+
+	.prose img {
+		display: block;
+		max-width: 100%;
+		margin: 20px 0;
+		border-radius: 6px;
+	}
+
+	.prose table {
+		width: 100%;
+		border-collapse: collapse;
+		font-size: 14px;
+	}
+
+	.prose th,
+	.prose td {
+		padding: 8px 12px;
+		border-bottom: 1px solid var(--page-line);
+		text-align: left;
+	}
+
+	.prose th {
+		color: var(--page-muted);
+		font-weight: 600;
+	}
+</style>

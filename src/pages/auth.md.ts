@@ -1,10 +1,14 @@
 import type { APIRoute } from 'astro';
-import { absoluteUrl, discoveryApi, siteUrl } from '../config/agent-discovery';
-import { oauthAuthorizationServerMetadata, oauthProtectedResourceMetadata } from '../config/oauth-metadata';
+import { absoluteUrl, siteMeta } from '../config/siteMeta';
+import { discoveryApi, discoveryDocuments } from '../lib/agents/discovery';
+import { documentResponse } from '../lib/agents/http';
+import { oauthAuthorizationServerMetadata, oauthProtectedResourceMetadata } from '../lib/agents/oauth';
 
-const authMarkdown = `# auth.md for Imran.codes
+const { agent_auth: agentAuth } = oauthAuthorizationServerMetadata;
 
-Imran.codes publishes public, read-only portfolio and agent-discovery resources. The public site does not expose private user data APIs. Agent-facing discovery metadata is available without authentication, and OAuth metadata is published so agents can discover the expected authentication shape if protected resources are added later.
+const authMarkdown = `# auth.md for ${siteMeta.siteName}
+
+${siteMeta.siteName} publishes public, read-only portfolio and agent-discovery resources. The public site does not expose private user data APIs. Agent-facing discovery metadata is available without authentication, and OAuth metadata is published so agents can discover the expected authentication shape if protected resources are added later.
 
 ## Audience
 
@@ -12,12 +16,7 @@ AI agents, crawlers, and developer tools discovering Imran's portfolio, public p
 
 ## Discovery endpoints
 
-- API catalog: ${absoluteUrl('/.well-known/api-catalog')}
-- OpenAPI description: ${absoluteUrl('/.well-known/openapi.json')}
-- OAuth Authorization Server metadata: ${absoluteUrl('/.well-known/oauth-authorization-server')}
-- OAuth Protected Resource metadata: ${absoluteUrl('/.well-known/oauth-protected-resource')}
-- MCP Server Card: ${absoluteUrl('/.well-known/mcp/server-card.json')}
-- Agent Skills index: ${absoluteUrl('/.well-known/agent-skills/index.json')}
+${discoveryDocuments.map((document) => `- ${document.label}: ${absoluteUrl(document.path)}`).join('\n')}
 
 ## OAuth resource metadata
 
@@ -27,23 +26,23 @@ ${JSON.stringify(oauthProtectedResourceMetadata, null, 2)}
 
 ## Agent registration
 
-Registration endpoint: ${oauthAuthorizationServerMetadata.agent_auth.register_uri}
+Registration endpoint: ${agentAuth.register_uri}
 
 Supported identity types:
 
-- anonymous
+${agentAuth.identity_types_supported.map((type) => `- ${type}`).join('\n')}
 
 Supported credential types:
 
-- access_token (sent as \`Authorization: Bearer <token>\`)
+${agentAuth.credential_types_supported.map((type) => `- ${type} (sent as \`Authorization: Bearer <token>\`)`).join('\n')}
 
 Supported scopes:
 
 - ${discoveryApi.scope}: read public discovery and portfolio metadata
 
-Claim URI: ${oauthAuthorizationServerMetadata.agent_auth.claim_uri}
+Claim URI: ${agentAuth.claim_uri}
 
-Revocation URI: ${oauthAuthorizationServerMetadata.agent_auth.revocation_uri}
+Revocation URI: ${agentAuth.revocation_uri}
 
 ## Notes for agents
 
@@ -51,13 +50,7 @@ Revocation URI: ${oauthAuthorizationServerMetadata.agent_auth.revocation_uri}
 - Send bearer tokens in the \`Authorization: Bearer <token>\` header when interacting with future protected resources.
 - Do not submit private or sensitive data to the public discovery endpoints.
 
-Issuer: ${siteUrl}
+Issuer: ${siteMeta.siteUrl}
 `;
 
-export const GET: APIRoute = () =>
-	new Response(authMarkdown, {
-		headers: {
-			'Cache-Control': 'public, max-age=3600',
-			'Content-Type': 'text/markdown; charset=utf-8',
-		},
-	});
+export const GET: APIRoute = () => documentResponse(authMarkdown, 'text/markdown; charset=utf-8');

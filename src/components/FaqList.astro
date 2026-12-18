@@ -1,0 +1,70 @@
+---
+interface Props {
+	items: { question: string; answer: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<div>
+	{items.map((item) => (
+		<details class="faq-item">
+			<summary>
+				{item.question}
+				<span class="toggle">+</span>
+			</summary>
+			<p class="body-text answer">{item.answer}</p>
+		</details>
+	))}
+</div>
+
+<style>
+	.faq-item:not(:last-child) {
+		border-bottom: 1px solid var(--page-line);
+	}
+
+	summary {
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		gap: 20px;
+		border-radius: 6px;
+		padding: 12px 8px;
+		cursor: pointer;
+		font-family: var(--font-sans);
+		font-size: 15px;
+		font-weight: 700;
+		list-style: none;
+		transition: background 0.3s;
+	}
+
+	summary::-webkit-details-marker {
+		display: none;
+	}
+
+	summary:hover {
+		background: var(--page-hover);
+	}
+
+	.toggle {
+		flex-shrink: 0;
+		font-size: 1.25rem;
+		font-weight: 400;
+		line-height: 1.8;
+		transition: transform 0.2s;
+	}
+
+	[open] .toggle {
+		transform: rotate(45deg);
+	}
+
+	.answer {
+		padding: 0 8px 14px;
+	}
+
+	@media (max-width: 600px) {
+		summary {
+			font-size: 14px;
+		}
+	}
+</style>

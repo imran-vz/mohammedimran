@@ -1,5 +1,5 @@
 ---
-import { footerSocialLinks, primaryNavLinks } from '../config/navigation';
+import { connectLinks, linkTarget, navLinks } from '../config/navigation';
 import { siteMeta } from '../config/siteMeta';
 ---
 
@@ -8,35 +8,77 @@ import { siteMeta } from '../config/siteMeta';
         <div>
             <h3 class="footer-section-title">Connect</h3>
             <div class="footer-links">
-                {footerSocialLinks
-                    .filter((link) => link.type !== 'twitter')
-                    .map((link) => (
-                        <a
-                            href={link.href}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            class="footer-link"
-                        >
-                            {link.label}
-                        </a>
-                    ))}
-                <a href={`mailto:${siteMeta.email}`} class="footer-link">
-                    Email
-                </a>
+                {connectLinks.map((link) => (
+                    <a href={link.href} class="footer-link" {...linkTarget(link.href)}>
+                        {link.label}
+                    </a>
+                ))}
             </div>
         </div>
         <div>
             <h3 class="footer-section-title">Navigate</h3>
             <div class="footer-links">
-                {primaryNavLinks
-                    .filter((link) => !link.href.startsWith('mailto:'))
-                    .map((link) => (
-                        <a href={link.href} class="footer-link">
-                            {link.label}
-                        </a>
-                    ))}
+                {navLinks.map((link) => (
+                    <a href={link.href} class="footer-link" {...linkTarget(link.href)}>
+                        {link.label}
+                    </a>
+                ))}
                 <span class="footer-link">{siteMeta.location.locality}, {siteMeta.location.country}</span>
             </div>
         </div>
     </div>
 </footer>
+
+<style>
+    .footer {
+        border-top: 1px solid var(--page-line);
+        background: var(--page-bg);
+        color: var(--page-muted);
+        padding: 36px 40px;
+        view-transition-name: site-footer;
+    }
+
+    .footer-content {
+        width: min(100%, var(--column));
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 28px;
+    }
+
+    .footer-section-title {
+        font-family: var(--font-sans);
+        font-size: 13px;
+        text-transform: uppercase;
+        margin-bottom: 12px;
+    }
+
+    .footer-links {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .footer-link {
+        font-family: var(--font-sans);
+        font-size: 13px;
+        transition: color 0.18s ease;
+    }
+
+    .footer-link:hover {
+        color: var(--page-ink);
+    }
+
+    @media (max-width: 900px) {
+        .footer-content {
+            grid-template-columns: 1fr;
+            gap: 40px;
+        }
+    }
+
+    @media (max-width: 600px) {
+        .footer {
+            padding: 32px 20px;
+        }
+    }
+</style>

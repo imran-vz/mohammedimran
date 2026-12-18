@@ -3,15 +3,15 @@
  */
 import { Resvg } from '@resvg/resvg-js';
 import mark from '../../../public/favicon.svg?raw';
-import { FONT_MONO } from './constants';
+import { BG, FONT_MONO } from './constants';
 import { getFontFiles } from './fonts';
 import { buildOgSvg, OG_FRAMES, type OgVariant } from './template';
 
-export function renderPng(svg: string, width: number): Buffer {
+function renderPng(svg: string, width: number): Buffer {
 	const resvg = new Resvg(svg, {
 		fitTo: { mode: 'width', value: width },
 		font: { fontFiles: getFontFiles(), loadSystemFonts: false, defaultFontFamily: FONT_MONO },
-		background: '#fbfbfa',
+		background: BG,
 	});
 	return Buffer.from(resvg.render().asPng());
 }

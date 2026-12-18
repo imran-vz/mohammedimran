@@ -1,0 +1,44 @@
+---
+import { twoDigits } from '../lib/format';
+
+interface Props {
+	title: string;
+	/** Shown as a zero-padded badge after the title. */
+	count?: number;
+	/** For a section that names itself with aria-labelledby. */
+	id?: string;
+}
+
+const { title, count, id } = Astro.props;
+---
+
+<div class="section-header">
+	<h2 id={id} class="section-title">{title}</h2>
+	{count !== undefined && <span class="section-count">{twoDigits(count)}</span>}
+</div>
+
+<style>
+	.section-header {
+		display: flex;
+		align-items: center;
+		gap: 10px;
+		margin-bottom: 8px;
+	}
+
+	.section-title {
+		font-family: var(--font-sans);
+		font-size: 1.28rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+	}
+
+	.section-count {
+		border-radius: 5px;
+		padding: 2px 7px;
+		background: var(--page-soft);
+		color: var(--page-muted);
+		font-family: var(--font-sans);
+		font-size: 12px;
+		line-height: 1.4;
+	}
+</style>

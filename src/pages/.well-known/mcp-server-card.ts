@@ -1,5 +1,2 @@
-import type { APIRoute } from 'astro';
-import { jsonResponse } from '../../config/agent-discovery';
-import { mcpServerCard } from '../../config/mcp-card';
-
-export const GET: APIRoute = () => jsonResponse(mcpServerCard);
+/** An alias of /.well-known/mcp/server-card.json for clients that look here. */
+export { GET, OPTIONS } from './mcp/server-card.json';

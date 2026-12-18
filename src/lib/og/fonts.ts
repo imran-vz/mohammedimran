@@ -11,12 +11,7 @@ import { join } from 'node:path';
 import monoBoldData from '../../assets/og-fonts/SpaceMono-Bold.ttf?inline';
 import monoData from '../../assets/og-fonts/SpaceMono-Regular.ttf?inline';
 
-function toBuffer(dataUri: string): Buffer {
-	const marker = 'base64,';
-	const idx = dataUri.indexOf(marker);
-	const b64 = idx >= 0 ? dataUri.slice(idx + marker.length) : dataUri;
-	return Buffer.from(b64, 'base64');
-}
+const toBuffer = (dataUri: string) => Buffer.from(dataUri.slice(dataUri.indexOf(',') + 1), 'base64');
 
 const SOURCES: [string, string][] = [
 	['SpaceMono-Regular.ttf', monoData],

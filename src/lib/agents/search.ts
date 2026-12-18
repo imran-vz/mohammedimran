@@ -6,7 +6,7 @@ export interface SearchDocument {
 	text: string;
 }
 
-export interface SearchResult {
+interface SearchResult {
 	document: SearchDocument;
 	score: number;
 }

@@ -1,14 +1,11 @@
-import type { Project } from './projects';
-import { allProjects } from './projects';
+import { sitePages } from '../config/navigation';
+import { absoluteUrl } from '../config/siteMeta';
+import { getProject, type Project } from './projects';
 
-function getProject(name: string): Project {
-	const project = allProjects.find((p) => p.name === name);
-	if (!project) throw new Error(`Project "${name}" not found`);
-	return project;
-}
-
-export interface HirePageData {
+interface HirePageData {
 	slug: string;
+	/** Aimed at clients in Bengaluru, so the city is listed as a service area beside remote work. */
+	local?: boolean;
 	title: string;
 	metaTitle: string;
 	metaDescription: string;
@@ -26,6 +23,7 @@ export interface HirePageData {
 export const hirePages: HirePageData[] = [
 	{
 		slug: 'developer-for-hire-bangalore',
+		local: true,
 		title: 'Developer for Hire in Bangalore',
 		metaTitle: 'Developer for Hire in Bangalore | Full Stack React, TypeScript & Go',
 		metaDescription:
@@ -103,6 +101,7 @@ export const hirePages: HirePageData[] = [
 	},
 	{
 		slug: 'react-developer-bengaluru',
+		local: true,
 		title: 'Hire a React Developer in Bengaluru/Bangalore',
 		metaTitle: 'Hire React Developer Bengaluru/Bangalore | Imran | 5+ Years Experience',
 		metaDescription:
@@ -363,3 +362,16 @@ export const hirePages: HirePageData[] = [
 		],
 	},
 ];
+
+/** The /hire page as a breadcrumb step, above every hire page. */
+export const hireCrumb = { name: 'Hire Me', url: absoluteUrl(sitePages.hire.href) };
+
+export const hirePagePath = (page: HirePageData) => `${sitePages.hire.href}/${page.slug}`;
+
+export const hirePageUrl = (page: HirePageData) => absoluteUrl(hirePagePath(page));
+
+/** View-transition names shared by a page's card on /hire and its own hero, so one morphs into the other. */
+export const hirePageTransition = (page: HirePageData) => ({
+	headline: `hire-${page.slug}-title`,
+	description: `hire-${page.slug}-desc`,
+});

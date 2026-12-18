@@ -1,5 +1,7 @@
 ---
-import { formatDateRange, getDisplayCompanyName, getLegalNameTooltip, getPrimaryTimeline } from '../../lib/experience';
+import { linkTarget } from '../../config/navigation';
+import SectionHeader from '../SectionHeader.astro';
+import { formatDateRange, getDisplayCompanyName, getPrimaryTimeline, isCurrentRole } from '../../lib/experience';
 import BrandLogo from './BrandLogo.astro';
 
 const timeline = getPrimaryTimeline();
@@ -11,11 +13,8 @@ const timeline = getPrimaryTimeline();
 	document.documentElement.classList.add('wt-js');
 </script>
 
-<section class="exp-work section" aria-labelledby="work-heading">
-	<div class="section-header">
-		<h2 id="work-heading" class="section-title">Work Experience</h2>
-		<span class="section-count">{String(timeline.length).padStart(2, '0')}</span>
-	</div>
+<section class="section" aria-labelledby="work-heading">
+	<SectionHeader title="Work Experience" count={timeline.length} id="work-heading" />
 
 	<div class="timeline">
 		<svg class="timeline__spine" aria-hidden="true"></svg>
@@ -23,22 +22,22 @@ const timeline = getPrimaryTimeline();
 		<ol class="timeline__list">
 			{timeline.map((entry) => {
 				const companyName = getDisplayCompanyName(entry);
-				const legalTooltip = getLegalNameTooltip(entry);
+				const current = isCurrentRole(entry);
 				const metaParts = [entry.employmentType, entry.locationType, entry.parentCompany].filter(Boolean);
 
 				return (
 					<li class="timeline__item">
-						<span class:list={['timeline__dot', { 'is-current': entry.current }]} aria-hidden="true" />
-						<div class="timeline__content">
+						<span class:list={['timeline__dot', { 'is-current': current }]} aria-hidden="true" />
+						<div>
 							<div class="timeline__header">
 								<time class="timeline__dates" datetime={`${entry.startDate}/${entry.endDate ?? ''}`}>
 									{formatDateRange(entry)}
 								</time>
-								{entry.current && <span class="timeline__current">Current</span>}
+								{current && <span class="timeline__current">Current</span>}
 							</div>
 
 							<div class="timeline__identity">
-								<span class="timeline__logo-wrap" title={legalTooltip}>
+								<span class="timeline__logo-wrap" title={entry.legalName}>
 									<BrandLogo src={entry.logo} name={companyName} variant="company" />
 									{entry.parentCompanyLogo && entry.acquisition && (
 										<img
@@ -48,18 +47,17 @@ const timeline = getPrimaryTimeline();
 											title={`Acquired by ${entry.acquisition.acquirer}`}
 											loading="lazy"
 											decoding="async"
-											onerror="this.style.display='none'"
 										/>
 									)}
 								</span>
 
 								<div class="timeline__identity-text">
 									<div class="timeline__title-row">
-										{legalTooltip ? (
+										{entry.legalName ? (
 											<h3 class="timeline__company">
-												<span class="tooltip-wrap" tabindex="0" title={legalTooltip}>
+												<span class="tooltip-wrap" tabindex="0" title={entry.legalName}>
 													{companyName}
-													<span class="tooltip" aria-hidden="true">{legalTooltip}</span>
+													<span class="tooltip" aria-hidden="true">{entry.legalName}</span>
 												</span>
 											</h3>
 										) : (
@@ -85,13 +83,13 @@ const timeline = getPrimaryTimeline();
 							{entry.technologies && entry.technologies.length > 0 && (
 								<div class="timeline__tech">
 									{entry.technologies.map((tech) => (
-										<span class="tech-tag">{tech}</span>
+										<span class="tag">{tech}</span>
 									))}
 								</div>
 							)}
 
 							{entry.companyUrl && (
-								<a href={entry.companyUrl} target="_blank" rel="noopener noreferrer" class="timeline__link">
+								<a href={entry.companyUrl} {...linkTarget(entry.companyUrl)} class="timeline__link">
 									{companyName} ↗
 								</a>
 							)}
@@ -100,7 +98,7 @@ const timeline = getPrimaryTimeline();
 								<div class="timeline__refs">
 									<span class="timeline__refs-label">Reference</span>
 									{entry.referenceLinks.map((ref) => (
-										<a href={ref.url} target="_blank" rel="noopener noreferrer" class="timeline__ref">
+										<a href={ref.url} {...linkTarget(ref.url)} class="timeline__ref">
 											{ref.logo && (
 												<img
 													class="timeline__ref-logo"
@@ -108,7 +106,6 @@ const timeline = getPrimaryTimeline();
 													alt={`${ref.label} logo`}
 													loading="lazy"
 													decoding="async"
-													onerror="this.style.display='none'"
 												/>
 											)}
 											<span>{ref.label}</span>
@@ -179,7 +176,6 @@ const timeline = getPrimaryTimeline();
 		return el;
 	}
 
-	// binary search for the trunk length at a given y; the trunk only ever heads downward
 	function lengthAtY(trunk: SVGPathElement, total: number, y: number): number {
 		let lo = 0;
 		let hi = total;
@@ -614,7 +610,7 @@ const timeline = getPrimaryTimeline();
 
 	.timeline__dates {
 		color: var(--page-muted);
-		font-family: 'Space Mono', monospace;
+		font-family: var(--font-mono);
 		font-size: 12px;
 		letter-spacing: -0.01em;
 	}
@@ -623,7 +619,7 @@ const timeline = getPrimaryTimeline();
 		background: #e8f4ea;
 		border-radius: 4px;
 		color: #2f6b3a;
-		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		font-family: var(--font-sans);
 		font-size: 11px;
 		font-weight: 600;
 		line-height: 1;
@@ -669,7 +665,7 @@ const timeline = getPrimaryTimeline();
 	}
 
 	.timeline__company {
-		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		font-family: var(--font-sans);
 		font-size: 16px;
 		font-weight: 650;
 		line-height: 1.4;
@@ -677,7 +673,7 @@ const timeline = getPrimaryTimeline();
 
 	.timeline__role {
 		color: var(--page-muted);
-		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		font-family: var(--font-sans);
 		font-size: 14px;
 	}
 
@@ -689,14 +685,14 @@ const timeline = getPrimaryTimeline();
 
 	.timeline__meta {
 		color: var(--page-muted);
-		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		font-family: var(--font-sans);
 		font-size: 12px;
 		margin-bottom: 8px;
 	}
 
 	.timeline__summary {
 		color: var(--page-ink);
-		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		font-family: var(--font-sans);
 		font-size: 14px;
 		line-height: 1.65;
 		margin-bottom: 10px;
@@ -712,7 +708,7 @@ const timeline = getPrimaryTimeline();
 
 	.timeline__bullets li {
 		color: var(--page-muted);
-		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		font-family: var(--font-sans);
 		font-size: 13px;
 		line-height: 1.6;
 	}
@@ -728,19 +724,11 @@ const timeline = getPrimaryTimeline();
 		margin-bottom: 8px;
 	}
 
-	.tech-tag {
-		background: var(--page-soft);
-		border-radius: 5px;
-		color: var(--page-muted);
-		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-		font-size: 11px;
-		padding: 2px 6px;
-	}
 
 	.timeline__link {
 		color: var(--page-muted);
 		display: inline-block;
-		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		font-family: var(--font-sans);
 		font-size: 13px;
 		margin-top: 4px;
 		transition: color 0.18s ease;
@@ -760,7 +748,7 @@ const timeline = getPrimaryTimeline();
 
 	.timeline__refs-label {
 		color: var(--page-muted);
-		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		font-family: var(--font-sans);
 		font-size: 11px;
 		font-weight: 600;
 		letter-spacing: 0.04em;
@@ -774,7 +762,7 @@ const timeline = getPrimaryTimeline();
 		border-radius: 6px;
 		color: var(--page-muted);
 		display: inline-flex;
-		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		font-family: var(--font-sans);
 		font-size: 12px;
 		gap: 6px;
 		padding: 3px 8px 3px 5px;
@@ -784,7 +772,7 @@ const timeline = getPrimaryTimeline();
 	}
 
 	.timeline__ref:hover {
-		border-color: #d4d4d0;
+		border-color: var(--page-line-strong);
 		color: var(--page-ink);
 	}
 
@@ -811,7 +799,7 @@ const timeline = getPrimaryTimeline();
 		border-radius: 6px;
 		bottom: calc(100% + 8px);
 		color: var(--page-bg);
-		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		font-family: var(--font-sans);
 		font-size: 12px;
 		font-weight: 400;
 		left: 50%;
@@ -828,7 +816,6 @@ const timeline = getPrimaryTimeline();
 	}
 
 	.tooltip-wrap:hover .tooltip,
-	.tooltip-wrap:focus .tooltip,
 	.tooltip-wrap:focus-within .tooltip {
 		opacity: 1;
 		transform: translateX(-50%) translateY(0);

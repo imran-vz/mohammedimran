@@ -1,10 +1,11 @@
 import type { APIRoute } from 'astro';
-import { jsonResponse } from '../../config/agent-discovery';
+import { jsonResponse } from '../../lib/agents/http';
+import { oauthAuthorizationServerMetadata } from '../../lib/agents/oauth';
 
 export const GET: APIRoute = () =>
 	jsonResponse({
 		status: 'ok',
-		events_supported: ['credential.revoked'],
+		events_supported: oauthAuthorizationServerMetadata.agent_auth.events_supported,
 	});
 
 export const POST: APIRoute = () =>

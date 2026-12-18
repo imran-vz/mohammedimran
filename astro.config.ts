@@ -1,30 +1,36 @@
 import sitemap from '@astrojs/sitemap';
-import svelte from '@astrojs/svelte';
 import vercel from '@astrojs/vercel';
 import { defineConfig, sharpImageService } from 'astro/config';
-import { hirePages } from './src/data/hire-pages';
+import { siteMeta } from './src/config/siteMeta';
 
-// https://astro.build/config
+/** Shell sessions and plain text are meant for copying, so only source code gets line numbers. */
+const unnumberedLanguages = new Set(['bash', 'sh', 'shell', 'zsh', 'fish', 'console', 'terminal', 'text', 'plaintext']);
+
 export default defineConfig({
 	output: 'server',
 	image: { service: sharpImageService() },
 	adapter: vercel(),
 	build: { inlineStylesheets: 'always' },
-	site: 'https://imran.codes',
+	site: siteMeta.siteUrl,
 	trailingSlash: 'never',
+	markdown: {
+		shikiConfig: {
+			theme: 'github-light',
+			transformers: [
+				{
+					pre(node) {
+						if (!unnumberedLanguages.has(this.options.lang)) this.addClassToHast(node, 'line-numbers');
+					},
+				},
+			],
+		},
+	},
 	integrations: [
 		sitemap({
 			changefreq: 'always',
-			customPages: hirePages.map((page) => `https://imran.codes/hire/${page.slug}`),
-			customSitemaps: ['https://imran.codes/sitemap-blog.xml'],
-			filter: (page) => new URL(page).pathname.replace(/\/+$/, '') !== '/og-preview',
 			lastmod: new Date(),
-			serialize: (item) => {
-				const url = new URL(item.url);
-				url.pathname = url.pathname.replace(/\/+$/, '') || '/';
-				return { ...item, url: url.href };
-			},
+			// a dev-only page (404 in production) that Astro still lists because it is server-rendered
+			filter: (page) => new URL(page).pathname !== '/og-preview',
 		}),
-		svelte(),
 	],
 });

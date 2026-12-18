@@ -1,0 +1,52 @@
+---
+interface Props {
+	title: string;
+	headline?: string;
+	description: string;
+	/** View-transition names that morph the headline and description from a matching element on another page. */
+	transition?: { headline: string; description: string };
+}
+
+const { title, headline, description, transition } = Astro.props;
+---
+
+<header class="page-hero">
+	<slot name="eyebrow" />
+	<h1 class="page-title title">{title}</h1>
+	{headline && <h2 class="page-headline" style={transition && `view-transition-name: ${transition.headline}`}>{headline}</h2>}
+	<p class="description" style={transition && `view-transition-name: ${transition.description}`}>{description}</p>
+	{Astro.slots.has('default') && (
+		<div class="actions">
+			<slot />
+		</div>
+	)}
+	<slot name="footer" />
+</header>
+
+<style>
+	.page-hero {
+		width: min(100%, var(--column));
+		margin: 0 auto;
+		padding-bottom: 28px;
+	}
+
+	.title {
+		margin-bottom: 18px;
+		text-wrap: balance;
+	}
+
+	.description {
+		max-width: 680px;
+		color: var(--page-muted);
+		font-family: var(--font-sans);
+		font-size: 15px;
+		line-height: 1.65;
+	}
+
+	.actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 12px;
+		margin-top: 8px;
+	}
+</style>

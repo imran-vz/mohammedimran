@@ -1,0 +1,29 @@
+---
+interface Props {
+	skills: string[];
+}
+
+const { skills } = Astro.props;
+---
+
+<div class="skill-tags">
+	{skills.map((skill) => <span class="tag tag--large skill">{skill}</span>)}
+</div>
+
+<style>
+	.skill-tags {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px;
+	}
+
+	.skill {
+		text-align: center;
+		transition: all 0.3s;
+	}
+
+	.skill:hover {
+		background: #e8e8e5;
+		color: var(--page-ink);
+	}
+</style>

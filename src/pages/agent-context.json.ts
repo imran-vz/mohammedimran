@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { contactLinks, publicProjects, siteSummary } from '../config/agent-discovery';
+import { agentToolResults } from '../lib/agents/discovery';
 
 export const prerender = true;
 
@@ -8,6 +8,6 @@ export const prerender = true;
  * stays small; the browser only fetches it when an agent actually calls a tool.
  */
 export const GET: APIRoute = () =>
-	new Response(JSON.stringify({ siteSummary, publicProjects, contactLinks }), {
+	new Response(JSON.stringify(agentToolResults), {
 		headers: { 'Content-Type': 'application/json; charset=utf-8' },
 	});

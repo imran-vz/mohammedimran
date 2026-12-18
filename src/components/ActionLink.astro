@@ -1,0 +1,29 @@
+---
+import { linkTarget } from '../config/navigation';
+
+interface Props {
+	href: string;
+}
+
+const { href } = Astro.props;
+---
+
+<a href={href} class="action-link" {...linkTarget(href)}><slot /></a>
+
+<style>
+	.action-link {
+		display: inline-block;
+		border-radius: 6px;
+		padding: 7px 10px;
+		background: var(--page-soft);
+		color: var(--page-ink);
+		font-family: var(--font-sans);
+		font-size: 13px;
+		font-weight: 500;
+		transition: background 0.18s ease;
+	}
+
+	.action-link:hover {
+		background: var(--page-hover);
+	}
+</style>

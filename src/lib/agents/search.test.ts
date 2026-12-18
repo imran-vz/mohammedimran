@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vite-plus/test';
-import { searchDocuments, snippet } from './site-search';
+import { searchDocuments, snippet } from './search';
 
 const documents = [
 	{ title: 'Hire a Go developer', url: '/hire/golang-developer', text: 'Backend APIs and CLI tools written in Go.' },

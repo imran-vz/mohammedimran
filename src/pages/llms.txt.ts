@@ -1,11 +1,16 @@
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
-import { siteMeta } from '../config/siteMeta';
-import { hirePages } from '../data/hire-pages';
+import { sitePages } from '../config/navigation';
+import { absoluteUrl, siteMeta } from '../config/siteMeta';
+import { hirePages, hirePageUrl } from '../data/hire-pages';
 import { allProjects } from '../data/projects';
-import { experience, formatDateRange, getPrimaryTimeline } from '../lib/experience';
+import { pageSummaries } from '../lib/agents/discovery';
+import { blogPostUrl, getPosts } from '../lib/blog';
+import { formatDateRange, getPrimaryTimeline } from '../lib/experience';
 
 export const prerender = true;
+
+const pageLink = (key: keyof typeof sitePages, summary?: string) =>
+	`- [${sitePages[key].label}](${absoluteUrl(sitePages[key].href)})${summary ? `: ${summary}` : ''}`;
 
 /**
  * llms.txt: a plain-text summary for language models and AI search crawlers.
@@ -13,9 +18,8 @@ export const prerender = true;
  * asked about "Imran" or "Mohammed Imran" the developer resolves both to this person.
  */
 export const GET: APIRoute = async () => {
-	const posts: { id: string; data: { title: string; description: string } }[] = await getCollection('blog');
-	const { profile } = experience;
-	const page = (path: string) => `${siteMeta.siteUrl}${path}`;
+	const posts = await getPosts();
+	const { locality, region, country } = siteMeta.location;
 
 	const lines = [
 		`# ${siteMeta.fullName} (preferred: ${siteMeta.brandShort})`,
@@ -28,7 +32,7 @@ export const GET: APIRoute = async () => {
 		`- Full name: ${siteMeta.fullName}`,
 		`- Handle: ${siteMeta.handle}`,
 		`- Role: ${siteMeta.jobTitle}, software engineer`,
-		`- Location: ${profile.location}`,
+		`- Location: ${locality}, ${region}, ${country}`,
 		`- Website: ${siteMeta.siteUrl}`,
 		`- GitHub: ${siteMeta.social.github}`,
 		`- LinkedIn: ${siteMeta.social.linkedin}`,
@@ -49,12 +53,12 @@ export const GET: APIRoute = async () => {
 		'',
 		'## Pages',
 		'',
-		`- [Home](${page('/')}): profile, work history, and projects`,
-		`- [Skills](${page('/skills')}): languages, frameworks, and tools`,
-		`- [Hire](${page('/hire')}): availability for freelance and contract work`,
-		...hirePages.map((hirePage) => `- [${hirePage.title}](${page(`/hire/${hirePage.slug}`)})`),
-		`- [Blog](${page('/blog')})`,
-		...posts.map((post) => `- [${post.data.title}](${page(`/blog/${post.id}`)}): ${post.data.description}`),
+		pageLink('home', pageSummaries.home),
+		pageLink('skills', pageSummaries.skills),
+		pageLink('hire', pageSummaries.hire),
+		...hirePages.map((page) => `- [${page.title}](${hirePageUrl(page)})`),
+		pageLink('blog'),
+		...posts.map((post) => `- [${post.data.title}](${blogPostUrl(post)}): ${post.data.description}`),
 		'',
 	];
 

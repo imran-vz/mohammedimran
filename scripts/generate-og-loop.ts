@@ -18,8 +18,9 @@ import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import { Resvg } from '@resvg/resvg-js';
 import sharp from 'sharp';
-import { blueNoise } from '../src/lib/og/blue-noise';
+import { blueNoise } from './blue-noise';
 import { BG, FONT_MONO, INK } from '../src/lib/og/constants';
+import { hexToRgb } from './color';
 import { duneTones } from '../src/lib/og/dunes';
 import { buildOgOverlay, OG_CELL, OG_FRAMES } from '../src/lib/og/template';
 
@@ -32,11 +33,9 @@ const ROWS = HEIGHT / OG_CELL;
 const TILE = 128;
 const thresholds = blueNoise(TILE);
 
-const rgb = (hex: string) => [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16));
-const ink = rgb(INK);
-const paper = rgb(BG);
+const ink = hexToRgb(INK);
+const paper = hexToRgb(BG);
 
-// the text never moves: rasterise it once and blend it over every frame
 const overlaySvg = `<svg xmlns="http://www.w3.org/2000/svg" width="${WIDTH}" height="${HEIGHT}">${buildOgOverlay({
 	variant: 'default',
 	mark: await readFile('public/favicon.svg', 'utf8'),

@@ -3,29 +3,37 @@ export interface Project {
 	description: string;
 	tech: string[];
 	url: string;
+	/** Logo under public/, shown on the home page cards. */
+	icon?: string;
+	/** Release stage, shown as a chip while the project is not yet stable. */
+	stage?: string;
 }
 
 export const allProjects: Project[] = [
 	{
 		name: 'dbunk',
 		description:
-			"Open-source native database client for macOS built with Rust and GPUI (Zed's UI framework) for browsing data, running SQL, and inspecting and changing schemas across seven database engines.",
-		tech: ['Rust', 'GPUI', 'PostgreSQL', 'MySQL', 'SQLite', 'ClickHouse', 'Redis', 'SQL Server', 'Cassandra'],
+			"Native database client for macOS built with Rust and GPUI (Zed's UI framework): browse data, run SQL, and inspect and change schemas across seven database engines from one fast, keyboard-friendly window.",
+		tech: ['Rust', 'GPUI', 'PostgreSQL', 'MySQL', 'SQLite'],
 		url: 'https://dbunk.imran.codes',
+		icon: '/assets/brand/projects/dbunk.webp',
+		stage: 'pre-alpha',
 	},
 	{
 		name: 'Utilify',
 		description:
-			'Open-source macOS menu-bar utilities built with Rust and Rune: live network rates and storage, a speed test, keep awake, fan control with sensor curves, and a CyberChef-style data workbench.',
+			'macOS menu-bar utilities built with Rust and Rune: live network rates and storage, a speed test, keep awake, fan control with sensor curves, and a CyberChef-style data workbench.',
 		tech: ['Rust', 'Rune', 'macOS', 'IOKit'],
 		url: 'https://utilify.imran.codes',
+		icon: '/assets/brand/projects/utilify.webp',
 	},
 	{
 		name: 'Seer',
 		description:
-			"Open-source native Mac app built with Rust and GPUI that shows the codecs and streams inside your media files, plots their bitrate, and removes the tracks you don't need without re-encoding. It also bulk renames and batch re-encodes, with FFmpeg linked in-process.",
+			"Native Mac app built with Rust and GPUI that shows the codecs and streams inside your media files, plots their bitrate, and removes the tracks you don't need without re-encoding. It also bulk renames and batch re-encodes, with FFmpeg linked in-process.",
 		tech: ['Rust', 'GPUI', 'FFmpeg', 'SQLite', 'macOS'],
 		url: 'https://seer.imran.codes',
+		icon: '/assets/brand/projects/seer.webp',
 	},
 	{
 		name: 'gosqlit',
@@ -37,9 +45,10 @@ export const allProjects: Project[] = [
 	{
 		name: 'Cocoa Comaa',
 		description:
-			'Live ordering site for a Bengaluru dessert brand with custom cakes, postal brownies, paid baking workshops, online courses, and admin and manager panels.',
+			'Live ordering site for a Bengaluru dessert brand: custom cakes, postal brownies shipped across India, paid baking workshops, and online courses, with admin and manager panels behind it.',
 		tech: ['Next.js', 'React', 'TypeScript', 'PostgreSQL', 'Drizzle ORM', 'Razorpay', 'Better Auth'],
 		url: 'https://cocoacomaa.com',
+		icon: '/assets/brand/projects/cocoacomaa.webp',
 	},
 	{
 		name: 'Cocoa Comaa Store',
@@ -51,9 +60,10 @@ export const allProjects: Project[] = [
 	{
 		name: 'pi-observability',
 		description:
-			'Pi coding-agent extension with a live footer and /obs TUI dashboard for context usage, token counts, cost, TPS, runtime, and git stats.',
+			'Pi coding-agent extension with a configurable live footer, /obs TUI dashboard, and end-of-run TPS summary covering context usage, tokens, cost, and git stats.',
 		tech: ['TypeScript', 'Pi Extension', 'TUI', 'Agent Tooling'],
 		url: 'https://github.com/imran-vz/pi-observability',
+		icon: '/assets/brand/projects/pi-observability.svg',
 	},
 	{
 		name: 'Vegam',
@@ -75,5 +85,20 @@ export const allProjects: Project[] = [
 			'Pi extension that breaks a session context window into system prompt, rules, tools, MCP, skills, user context, and messages with token percentages.',
 		tech: ['TypeScript', 'Pi Extension', 'Token Analysis'],
 		url: 'https://github.com/imran-vz/pi-context-breakup',
+	},
+];
+
+export function getProject(name: string): Project {
+	const project = allProjects.find((candidate) => candidate.name === name);
+	if (!project) throw new Error(`Project "${name}" not found`);
+	return project;
+}
+
+/** The home page's project cards, by group. */
+export const showcaseGroups = [
+	{ label: 'Client Work', projects: [getProject('Cocoa Comaa')] },
+	{
+		label: 'Apps & Tools',
+		projects: [getProject('dbunk'), getProject('Seer'), getProject('Utilify'), getProject('pi-observability')],
 	},
 ];

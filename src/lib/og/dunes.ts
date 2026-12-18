@@ -48,7 +48,7 @@ const RIDGES: Ridge[] = [
 	},
 ];
 
-export interface DuneField {
+interface DuneField {
 	/** Grid size in dither cells. */
 	cols: number;
 	rows: number;
@@ -79,7 +79,6 @@ export function duneTones({ cols, rows, unit, turn = 0, outline = false }: DuneF
 		const above = (rows - y) / unit;
 		for (let x = 0; x < cols; x++) {
 			let tone = 0;
-			// nearer ridges come later and cover the ones behind
 			for (let r = 0; r < RIDGES.length; r++) {
 				const depth = crests[r][x] - above;
 				if (depth <= 0) continue;

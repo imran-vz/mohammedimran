@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
-import { corsHeaders } from '../../config/agent-discovery';
-import { loadSearchDocuments } from '../../config/site-search';
-import { searchDocuments, snippet } from '../../lib/site-search';
+import { corsHeaders } from '../../lib/agents/http';
+import { searchDocuments, snippet } from '../../lib/agents/search';
+import { loadSearchDocuments } from '../../lib/agents/search-index';
 
 export const prerender = false;
 

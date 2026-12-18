@@ -26,16 +26,15 @@ turndown.addRule('spaceSeparatedSpans', {
 	replacement: (content) => (content.trim() ? `${content} ` : ''),
 });
 
-const extractContentHtml = (html) =>
-	html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? html.match(/<body[^>]*>([\s\S]*?)<\/body>/i)?.[1] ?? html;
+// Layout.astro wraps every page's content in <main>; the nav and footer around it are the same on every page.
+const extractContentHtml = (html) => html.match(/<main\b[^>]*>([\s\S]*?)<\/main>/i)?.[1] ?? html;
 
-// Advertises the site search to agents reading the Markdown copy; mirrors the agent:* meta tags in SiteHead.astro.
-const agentMeta = (html, name) => html.match(new RegExp(`<meta name="agent:${name}" content="([^"]*)"`))?.[1];
+// Advertises the site search to agents reading the Markdown copy; mirrors the agent:* meta tags in Layout.astro.
 const agentFrontMatter = (html) => {
-	const entries = ['instructions', 'endpoint', 'method', 'documentation']
-		.map((name) => [name, agentMeta(html, name)])
-		.filter(([, value]) => value);
-	if (entries.length === 0) return '';
+	const entries = [...html.matchAll(/<meta name="agent:(\w+)" content="([^"]*)"/g)].map((match) => [
+		match[1],
+		match[2],
+	]);
 	return `---\nagent:\n${entries.map(([name, value]) => `  ${name}: ${JSON.stringify(value)}`).join('\n')}\n---\n\n`;
 };
 

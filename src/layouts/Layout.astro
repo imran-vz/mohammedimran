@@ -1,40 +1,37 @@
 ---
-import { inject } from '@vercel/analytics';
 import Footer from '../components/Footer.astro';
 import Navbar from '../components/Navbar.astro';
-import SiteHead from '../components/SiteHead.astro';
-import { agentToolDefinitions } from '../config/agent-discovery';
-import { buildPersonSchema, buildSiteNavigationSchema, buildWebsiteSchema } from '../config/schema';
-import { profileUrls, siteMeta } from '../config/siteMeta';
+import Fonts from '../components/Fonts.astro';
+import Prerender from '../components/Prerender.astro';
+import { absoluteUrl, profileUrls, siteMeta } from '../config/siteMeta';
+import { agentSearch, agentToolDefinitions, discoveryPaths } from '../lib/agents/discovery';
+import { BG, OG_CARD } from '../lib/og/constants';
+import { ogImageUrl } from '../lib/og/url';
+import { buildPersonSchema, buildSiteNavigationSchema, buildWebsiteSchema } from '../lib/schema';
 
-inject();
-
-export interface Props {
+interface Props {
 	title?: string;
 	description?: string;
-	image?: string;
-	canonical?: string;
-	/** Preload the Anton display face for pages whose headings use it. */
-	displayFont?: boolean;
+	/** A link-preview card for this page; without one the page shares the default card, which shows the person. */
+	card?: { title: string; subtitle: string };
+	/** Open Graph type: blog posts are articles, every other page is a website. */
+	type?: 'website' | 'article';
+	/** This page's own JSON-LD, after the schemas every page carries. Empty entries are skipped. */
+	schemas?: (object | null | false)[];
 }
 
 const {
 	title = siteMeta.defaultTitle,
 	description = siteMeta.defaultDescription,
-	image = siteMeta.ogImage || siteMeta.logoUrl,
-	canonical = siteMeta.siteUrl,
-	displayFont = false,
+	card,
+	type = 'website',
+	schemas = [],
 } = Astro.props;
 
-const structuredData = buildPersonSchema();
-const websiteSchema = buildWebsiteSchema();
-const navigationSchema = buildSiteNavigationSchema([
-	{ name: 'Home', url: `${siteMeta.siteUrl}/` },
-	{ name: 'Hire Me', url: `${siteMeta.siteUrl}/hire` },
-	{ name: 'Skills', url: `${siteMeta.siteUrl}/skills` },
-	{ name: 'Blog', url: `${siteMeta.siteUrl}/blog` },
-	{ name: 'GitHub', url: siteMeta.social.github },
-]);
+const canonical = absoluteUrl(Astro.url.pathname);
+const image = ogImageUrl(card);
+const imageAlt = card?.title ?? `${siteMeta.fullName}, full stack developer and software engineer`;
+const allSchemas = [buildPersonSchema(), buildWebsiteSchema(), buildSiteNavigationSchema(), ...schemas].filter(Boolean);
 ---
 
 <!doctype html>
@@ -61,59 +58,50 @@ const navigationSchema = buildSiteNavigationSchema([
         <meta name="color-scheme" content="light" />
 
         <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:site" content="@imran_vz" />
-        <meta name="twitter:creator" content="@imran_vz" />
+        <meta name="twitter:site" content={siteMeta.social.twitter} />
+        <meta name="twitter:creator" content={siteMeta.social.twitter} />
         <meta name="twitter:title" content={title} />
         <meta name="twitter:description" content={description} />
         <meta name="twitter:image" content={image} />
+        <meta name="twitter:image:alt" content={imageAlt} />
 
-        <meta property="og:type" content="website" />
+        <meta property="og:type" content={type} />
         <meta property="og:url" content={canonical} />
         <meta property="og:site_name" content={siteMeta.brandShort} />
         <meta property="og:title" content={title} />
         <meta property="og:description" content={description} />
         <meta property="og:image" content={image} />
         <meta property="og:image:type" content="image/png" />
-        <meta property="og:image:width" content="1200" />
-        <meta property="og:image:height" content="630" />
-        <meta property="og:image:alt" content="Mohammed Imran, full stack developer and software engineer" />
+        <meta property="og:image:width" content={String(OG_CARD.w)} />
+        <meta property="og:image:height" content={String(OG_CARD.h)} />
+        <meta property="og:image:alt" content={imageAlt} />
         <meta property="og:locale" content="en_IN" />
 
-        <script
-            type="application/ld+json"
-            set:html={JSON.stringify(structuredData)}
-        />
-        <script
-            type="application/ld+json"
-            set:html={JSON.stringify(websiteSchema)}
-        />
-        <script
-            type="application/ld+json"
-            set:html={JSON.stringify(navigationSchema)}
-        />
+        {allSchemas.map((schema) => <script type="application/ld+json" set:html={JSON.stringify(schema)} />)}
 
         <link rel="sitemap" href="/sitemap-index.xml" />
 
-        <SiteHead display={displayFont} />
+        <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+        <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32x32.png" />
+        <link rel="apple-touch-icon" sizes="180x180" href="/icons/apple-touch-icon.png" />
+        <Fonts />
+        <Prerender />
+
+        <link rel="ai-catalog" href={discoveryPaths.aiCatalog} type="application/json" />
+        {Object.entries(agentSearch).map(([name, value]) => <meta name={`agent:${name}`} content={value} />)}
 
         <slot name="head" />
 
-        <script define:vars={{ agentTools: agentToolDefinitions }}>
+        <script define:vars={{ agentTools: agentToolDefinitions, agentContextUrl: discoveryPaths.agentContext }}>
             (() => {
                 const modelContext = document.modelContext || navigator.modelContext;
                 if (!modelContext) return;
 
                 const controller = new AbortController();
-                const results = {
-                    get_site_summary: 'siteSummary',
-                    list_projects: 'publicProjects',
-                    get_contact_links: 'contactLinks',
-                };
                 let context;
                 const executeTool = async (name) => {
-                    if (!(name in results)) throw new Error(`Unknown WebMCP tool: ${name}`);
-                    context ??= fetch('/agent-context.json').then((response) => response.json());
-                    return (await context)[results[name]];
+                    context ??= fetch(agentContextUrl).then((response) => response.json());
+                    return (await context)[name];
                 };
                 const tools = agentTools.map((tool) => ({
                     ...tool,
@@ -142,7 +130,7 @@ const navigationSchema = buildSiteNavigationSchema([
             })();
         </script>
 
-        <meta name="theme-color" content="#fbfbfa" />
+        <meta name="theme-color" content={BG} />
 
         <style is:global>
             * {
@@ -151,28 +139,29 @@ const navigationSchema = buildSiteNavigationSchema([
                 box-sizing: border-box;
             }
 
-			:root {
-				--black: #000000;
-				--white: #ffffff;
-				--yellow: #ffff00;
-				--red: #ff0000;
-				--blue: #0000ff;
-				--gray: #888888;
-				--page-bg: #fbfbfa;
-				--page-ink: #37352f;
-				--page-muted: #787774;
-				--page-soft: #f1f1ef;
-				--page-line: #e9e9e7;
-				--page-hover: #f7f7f5;
-			}
+            :root {
+                --black: #000000;
+                --yellow: #ffff00;
+                --page-bg: #fbfbfa;
+                --page-ink: #37352f;
+                --page-muted: #787774;
+                --page-soft: #f1f1ef;
+                --page-line: #e9e9e7;
+                --page-hover: #f7f7f5;
+                --page-line-strong: #d4d4d0;
+                --page-faint: #c8c8c4;
+                --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+                --font-mono: 'Space Mono', monospace;
+                --column: 720px;
+            }
 
             html {
                 scroll-behavior: smooth;
                 scrollbar-width: thin;
-                scrollbar-color: #c8c8c4 transparent;
+                scrollbar-color: var(--page-faint) transparent;
             }
 
-            /* webkit fallback for browsers without scrollbar-color (Safari) */
+            /* Safari has no scrollbar-color */
             ::-webkit-scrollbar {
                 width: 12px;
                 height: 12px;
@@ -183,7 +172,7 @@ const navigationSchema = buildSiteNavigationSchema([
             }
 
             ::-webkit-scrollbar-thumb {
-                background: #d4d4d0;
+                background: var(--page-line-strong);
                 border: 3px solid var(--page-bg);
                 border-radius: 8px;
             }
@@ -192,7 +181,6 @@ const navigationSchema = buildSiteNavigationSchema([
                 background: #b9b9b4;
             }
 
-            /* native cross-document view transitions between pages */
             @view-transition {
                 navigation: auto;
             }
@@ -229,189 +217,121 @@ const navigationSchema = buildSiteNavigationSchema([
                 }
             }
 
-			body {
-				font-family: 'Space Mono', monospace;
-				background: var(--page-bg);
-				color: var(--page-ink);
-				min-height: 100vh;
-				overflow-x: hidden;
-				cursor: text;
-			}
+            body {
+                font-family: var(--font-mono);
+                background: var(--page-bg);
+                color: var(--page-ink);
+                min-height: 100vh;
+                overflow-x: hidden;
+                cursor: text;
+            }
 
-			::selection {
-				background: #dbeafe;
-				color: var(--page-ink);
-			}
+            /* scripts/generate-brand.ts draws the strip at 2px per cell; it tiles sideways and fades out by itself */
+            body::before {
+                background: url('/assets/brand/dither-dunes.png') repeat-x 50% 0;
+                content: '';
+                height: 460px;
+                image-rendering: pixelated;
+                inset: 0 0 auto;
+                opacity: 0.17;
+                pointer-events: none;
+                position: absolute;
+                z-index: -1;
+            }
+
+            ::selection {
+                background: #dbeafe;
+                color: var(--page-ink);
+            }
 
             a {
                 color: inherit;
                 text-decoration: none;
             }
 
-			.header {
-				position: sticky;
-				top: 0;
-				z-index: 20;
-				border-bottom: 1px solid var(--page-line);
-				padding: 10px 18px;
-				display: flex;
-				justify-content: space-between;
-				align-items: center;
-				flex-wrap: wrap;
-				gap: 12px;
-				background: rgba(251, 251, 250, 0.86);
-				backdrop-filter: blur(16px);
-				/* header stays put during page transitions instead of fading with the root */
-				view-transition-name: site-header;
-			}
-
-            .skip-link {
-                position: absolute;
-                top: -100%;
-                left: 16px;
-                z-index: 10000;
-                background: var(--yellow);
-                color: var(--black);
-                border: 2px solid var(--black);
-                padding: 8px 12px;
+            #main-content {
+                width: min(100%, 900px);
+                margin: 0 auto;
+                padding: 72px 36px 120px;
             }
 
-            .skip-link:focus {
-                top: 16px;
+            /* the reading column every page section sits in */
+            .section {
+                width: min(100%, var(--column));
+                margin: 0 auto;
+                padding: 22px 0 4px;
             }
 
-			.logo {
-				font-family: 'Space Mono', monospace;
-				font-size: 13px;
-				font-weight: 700;
-				letter-spacing: 0;
-				color: var(--page-muted);
-			}
-
-			.nav-links {
-				display: flex;
-				gap: 6px;
-			}
-
-			.nav-link {
-				border-radius: 6px;
-				padding: 6px 8px;
-				color: var(--page-muted);
-				font-size: 12px;
-				text-transform: none;
-				letter-spacing: 0;
-				position: relative;
-			}
-
-			.nav-link:hover {
-				background: var(--page-soft);
-				color: var(--page-ink);
-			}
-
-			#main-content {
-				width: min(100%, 900px);
-				margin: 0 auto;
-				padding: 72px 36px 120px;
-			}
-
-			.section {
-				width: min(100%, 720px);
-				margin: 0 auto;
-				border: 0;
-				padding: 22px 0 4px;
-			}
-
-			.section-header {
-				display: flex;
-				justify-content: flex-start;
-				align-items: center;
-				gap: 10px;
-				padding: 0;
-				border: 0;
-				margin-bottom: 8px;
-				background: transparent;
-			}
-
-			.section-title {
-				font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-				font-size: 1.28rem;
-				font-weight: 700;
-				text-transform: none;
-				letter-spacing: -0.02em;
-			}
-
-			.section-count {
-				border-radius: 5px;
-				padding: 2px 7px;
-				background: var(--page-soft);
-				font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-				font-size: 12px;
-				line-height: 1.4;
-				color: var(--page-muted);
-			}
-
-			.footer {
-				border-top: 1px solid var(--page-line);
-				background: var(--page-bg);
-				color: var(--page-muted);
-				padding: 36px 40px;
-				view-transition-name: site-footer;
-			}
-
-			.footer-content {
-				width: min(100%, 720px);
-				max-width: 720px;
-				margin: 0 auto;
-				display: grid;
-				grid-template-columns: 1fr 1fr;
-				gap: 28px;
-			}
-
-            @media (max-width: 900px) {
-                .footer-content {
-                    grid-template-columns: 1fr;
-                    gap: 40px;
-                }
+            /* the page's main heading, on the home page and every page hero */
+            .page-title {
+                font-family: var(--font-sans);
+                font-size: clamp(2rem, 5vw, 2.6rem);
+                font-weight: 700;
+                line-height: 1.1;
+                letter-spacing: -0.03em;
             }
 
-			.footer-section-title {
-				font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-				font-size: 13px;
-				text-transform: uppercase;
-				letter-spacing: 0;
-				color: var(--page-muted);
-				margin-bottom: 12px;
-			}
+            .page-headline {
+                font-family: var(--font-sans);
+                font-size: 1.2rem;
+                font-weight: 600;
+                line-height: 1.5;
+            }
 
-            .footer-links {
+            .list-row {
+                border-radius: 6px;
+                padding: 9px 8px;
+                transition: background 0.18s ease;
+            }
+
+            .list-row:hover {
+                background: var(--page-hover);
+            }
+
+            .list {
                 display: flex;
                 flex-direction: column;
-                gap: 15px;
+                gap: 2px;
             }
 
-			.footer-link {
-				font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-				font-size: 13px;
-				transition: color 0.18s ease;
-			}
+            .body-text {
+                color: var(--page-muted);
+                font-family: var(--font-sans);
+                font-size: 14px;
+                line-height: 1.8;
+            }
 
-			.footer-link:hover {
-				color: var(--page-ink);
-			}
+            .list-row:hover .body-text {
+                color: var(--black);
+            }
 
-			@media (max-width: 600px) {
-				.header { padding: 10px 12px; }
-				.nav-links { gap: 2px; }
-				#main-content { padding: 44px 20px 80px; }
-				.footer { padding: 32px 20px; }
-				.footer-content { grid-template-columns: 1fr; }
-			}
+            .tag {
+                border-radius: 5px;
+                padding: 2px 6px;
+                background: var(--page-soft);
+                color: var(--page-muted);
+                font-family: var(--font-sans);
+                font-size: 11px;
+            }
+
+            .tag--large {
+                padding: 4px 8px;
+                font-size: 13px;
+            }
+
+            @media (max-width: 600px) {
+                #main-content {
+                    padding: 44px 20px 80px;
+                }
+            }
         </style>
     </head>
 
     <body>
         <Navbar />
-        <slot />
+        <main id="main-content">
+            <slot />
+        </main>
         <Footer />
     </body>
 </html>

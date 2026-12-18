@@ -1,27 +1,29 @@
 import type { APIRoute } from 'astro';
-import { absoluteUrl, discoveryApi } from '../../config/agent-discovery';
+import { absoluteUrl } from '../../config/siteMeta';
+import { discoveryApi, discoveryPaths } from '../../lib/agents/discovery';
+import { documentResponse } from '../../lib/agents/http';
 
 const apiCatalog = {
 	linkset: [
 		{
-			anchor: absoluteUrl('/.well-known/api-catalog'),
+			anchor: absoluteUrl(discoveryPaths.apiCatalog),
 			'service-desc': [
 				{
-					href: absoluteUrl('/.well-known/openapi.json'),
+					href: absoluteUrl(discoveryPaths.openapi),
 					type: 'application/vnd.oai.openapi+json;version=3.1',
 					title: `${discoveryApi.name} OpenAPI description`,
 				},
 			],
 			'service-doc': [
 				{
-					href: absoluteUrl('/auth.md'),
+					href: absoluteUrl(discoveryPaths.authMd),
 					type: 'text/markdown',
 					title: 'Agent authentication and registration notes',
 				},
 			],
 			status: [
 				{
-					href: absoluteUrl('/.well-known/status.json'),
+					href: absoluteUrl(discoveryPaths.status),
 					type: 'application/json',
 					title: 'Discovery metadata status',
 				},
@@ -30,15 +32,9 @@ const apiCatalog = {
 	],
 };
 
-const headers = {
-	'Cache-Control': 'public, max-age=3600',
-	'Content-Type': 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"; charset=utf-8',
-	Link: `<${absoluteUrl('/.well-known/api-catalog')}>; rel="api-catalog"; type="application/linkset+json"`,
-};
+const contentType = 'application/linkset+json; profile="https://www.rfc-editor.org/info/rfc9727"; charset=utf-8';
+const link = `<${absoluteUrl(discoveryPaths.apiCatalog)}>; rel="api-catalog"; type="application/linkset+json"`;
 
-export const GET: APIRoute = () =>
-	new Response(JSON.stringify(apiCatalog, null, 2), {
-		headers,
-	});
+export const GET: APIRoute = () => documentResponse(JSON.stringify(apiCatalog, null, 2), contentType, { Link: link });
 
-export const HEAD: APIRoute = () => new Response(null, { headers });
+export const HEAD: APIRoute = () => documentResponse('', contentType, { Link: link });

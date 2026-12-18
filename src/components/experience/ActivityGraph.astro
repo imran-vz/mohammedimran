@@ -8,16 +8,15 @@
  * Month labels use the same mono face as the timeline's dates, and the ramp
  * uses the leaf green of the timeline branch, the page's only accent.
  */
+import { linkTarget } from '../../config/navigation';
+import { siteMeta } from '../../config/siteMeta';
 import { type ActivityEntry, fetchGitHubContributions } from '../../lib/github';
+import SectionHeader from '../SectionHeader.astro';
 
-interface Props {
-	username?: string;
-	weeks?: number;
-}
+/** A year, counting the partial weeks at both ends. */
+const WEEK_COUNT = 53;
 
-const { username = 'imran-vz', weeks: weekCount = 53 } = Astro.props;
-
-const data = await fetchGitHubContributions(username);
+const data = await fetchGitHubContributions(siteMeta.handle);
 
 type Day = { date: Date; count: number; level: 0 | 1 | 2 | 3 | 4; future: boolean };
 
@@ -55,7 +54,7 @@ function fmt(date: Date): string {
 	return date.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 }
 
-const weeks = data ? buildWeeks(data.entries, weekCount) : [];
+const weeks = data ? buildWeeks(data.entries, WEEK_COUNT) : [];
 const months = monthLabels(weeks);
 const total = data?.total.toLocaleString('en-US') ?? '0';
 ---
@@ -63,11 +62,7 @@ const total = data?.total.toLocaleString('en-US') ?? '0';
 {
 	data && (
 		<section class="section activity-graph" aria-labelledby="activity-heading">
-			<div class="section-header">
-				<h2 id="activity-heading" class="section-title">
-					Contributions
-				</h2>
-			</div>
+			<SectionHeader title="Contributions" id="activity-heading" />
 
 			<div class="activity-graph__chart">
 				<div class="activity-graph__days" aria-hidden="true">
@@ -98,7 +93,7 @@ const total = data?.total.toLocaleString('en-US') ?? '0';
 			<div class="activity-graph__footer">
 				<p class="activity-graph__total">
 					{total} contributions in the last year on{' '}
-					<a href={`https://github.com/${username}`} target="_blank" rel="noopener noreferrer">
+					<a href={siteMeta.social.github} {...linkTarget(siteMeta.social.github)}>
 						GitHub ↗
 					</a>
 				</p>
@@ -133,7 +128,7 @@ const total = data?.total.toLocaleString('en-US') ?? '0';
 	.activity-graph__days,
 	.week__month {
 		color: var(--page-muted);
-		font-family: 'Space Mono', monospace;
+		font-family: var(--font-mono);
 		font-size: 10px;
 		line-height: 1;
 	}
@@ -219,7 +214,7 @@ const total = data?.total.toLocaleString('en-US') ?? '0';
 		color: var(--page-muted);
 		display: flex;
 		flex-wrap: wrap;
-		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		font-family: var(--font-sans);
 		gap: 8px 16px;
 		justify-content: space-between;
 		margin-top: 12px;

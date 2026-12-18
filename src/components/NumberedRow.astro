@@ -1,0 +1,84 @@
+---
+import { linkTarget } from '../config/navigation';
+import { twoDigits } from '../lib/format';
+
+interface Props {
+	/** Position in the list, counted from 1. */
+	number: number;
+	/** Makes the whole row a link, with an arrow at the end. */
+	href?: string;
+}
+
+const { number, href } = Astro.props;
+const Row = href ? 'a' : 'div';
+const titled = Astro.slots.has('title');
+---
+
+<Row
+	href={href}
+	{...linkTarget(href)}
+	class:list={['list-row', 'numbered-row', { 'numbered-row--link': href }]}
+>
+	<span class="number">{twoDigits(number)}</span>
+	<div class:list={{ 'body--titled': titled }}>
+		<slot name="title" />
+		<div><slot /></div>
+	</div>
+	{href && <span class="arrow" aria-hidden="true">↗</span>}
+</Row>
+
+<style>
+	.numbered-row,
+	.body--titled {
+		display: grid;
+		gap: 14px;
+		align-items: start;
+	}
+
+	.numbered-row {
+		grid-template-columns: 34px 1fr;
+	}
+
+	.numbered-row--link {
+		grid-template-columns: 34px 1fr 24px;
+	}
+
+	/* a list sets --title-column to fit its titles: short project names need less room than post titles */
+	.body--titled {
+		grid-template-columns: var(--title-column, minmax(140px, 0.9fr)) 1.6fr;
+	}
+
+	.number {
+		color: var(--page-muted);
+		font-family: var(--font-mono);
+		font-size: 12px;
+		line-height: 1.8;
+		transition: color 0.3s;
+	}
+
+	.numbered-row:hover .number {
+		color: var(--black);
+	}
+
+	.arrow {
+		font-size: 2rem;
+		transition: transform 0.3s;
+	}
+
+	.numbered-row:hover .arrow {
+		transform: translate(8px, -8px);
+	}
+
+	@media (max-width: 760px) {
+		.numbered-row,
+		.numbered-row--link,
+		.body--titled {
+			grid-template-columns: 1fr;
+		}
+
+		.number,
+		.arrow {
+			display: none;
+		}
+	}
+</style>

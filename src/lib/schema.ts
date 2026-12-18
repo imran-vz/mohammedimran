@@ -1,18 +1,16 @@
-import { getPrimaryTimeline } from '../lib/experience';
-import { profileUrls, siteMeta } from './siteMeta';
+import { navLinks, sitePages } from '../config/navigation';
+import { absoluteUrl, profileUrls, siteMeta } from '../config/siteMeta';
+import { getPrimaryTimeline, isCurrentRole } from './experience';
 
 /** One node per entity: every page points at these ids so search engines merge them into a single person and site. */
 export const personId = `${siteMeta.siteUrl}/#person`;
-export const websiteId = `${siteMeta.siteUrl}/#website`;
+const websiteId = `${siteMeta.siteUrl}/#website`;
 
 /** A reference to the Person node, with the name repeated for parsers that do not follow ids. */
 export const personRef = { '@type': 'Person', '@id': personId, name: siteMeta.fullName, url: siteMeta.siteUrl };
 
 const personKnowsAbout = [
-	'React',
-	'TypeScript',
-	'Go',
-	'Rust',
+	...siteMeta.coreStack,
 	'Node.js',
 	'PostgreSQL',
 	'Next.js',
@@ -22,17 +20,18 @@ const personKnowsAbout = [
 	'Technical Leadership',
 ];
 
-function personNode(overrides?: { description?: string; imageUrl?: string }) {
-	const currentRole = getPrimaryTimeline().find((entry) => entry.current);
+export function buildPersonSchema() {
+	const currentRole = getPrimaryTimeline().find(isCurrentRole);
 	return {
+		'@context': 'https://schema.org',
 		'@type': 'Person',
 		'@id': personId,
 		name: siteMeta.fullName,
 		alternateName: siteMeta.alternateNames,
 		jobTitle: siteMeta.jobTitle,
-		description: overrides?.description ?? siteMeta.defaultDescription,
+		description: siteMeta.defaultDescription,
 		url: siteMeta.siteUrl,
-		image: overrides?.imageUrl ?? siteMeta.portraitUrl,
+		image: siteMeta.portraitUrl,
 		email: siteMeta.email,
 		sameAs: profileUrls,
 		knowsAbout: personKnowsAbout,
@@ -48,19 +47,15 @@ function personNode(overrides?: { description?: string; imageUrl?: string }) {
 	};
 }
 
-export function buildPersonSchema(overrides?: { description?: string; imageUrl?: string }) {
-	return { '@context': 'https://schema.org', ...personNode(overrides) };
-}
-
-export function buildWebsiteSchema(overrides?: { description?: string }) {
+export function buildWebsiteSchema() {
 	return {
 		'@context': 'https://schema.org',
 		'@type': 'WebSite',
 		'@id': websiteId,
 		name: siteMeta.brandShort,
-		alternateName: [siteMeta.fullName, 'imran.codes'],
+		alternateName: [siteMeta.fullName, siteMeta.host],
 		url: siteMeta.siteUrl,
-		description: overrides?.description ?? siteMeta.defaultDescription,
+		description: siteMeta.defaultDescription,
 		author: personRef,
 		publisher: personRef,
 	};
@@ -80,11 +75,12 @@ export function buildProfilePageSchema() {
 	};
 }
 
+/** The trail from the home page, which is added first, down to the current page. */
 export function buildBreadcrumbSchema(items: { name: string; url: string }[]) {
 	return {
 		'@context': 'https://schema.org',
 		'@type': 'BreadcrumbList',
-		itemListElement: items.map((item, index) => ({
+		itemListElement: [{ name: sitePages.home.label, url: siteMeta.siteUrl }, ...items].map((item, index) => ({
 			'@type': 'ListItem',
 			position: index + 1,
 			name: item.name,
@@ -147,12 +143,22 @@ export function buildHowToSchema(title: string, description: string) {
 	};
 }
 
+const remote = { '@type': 'Place', name: 'Worldwide (Remote)' };
+
+/** Where work is offered when a page targets local clients: the city under both its names, the country, and remote. */
+export const localAreaServed = [
+	{ '@type': 'City', name: siteMeta.location.locality },
+	{ '@type': 'City', name: siteMeta.location.alternateName },
+	{ '@type': 'Country', name: siteMeta.location.country },
+	remote,
+];
+
 interface ServiceSchemaProps {
 	title: string;
 	description: string;
 	canonicalUrl: string;
 	skills: string[];
-	isLocal?: boolean;
+	local?: boolean;
 }
 
 export function buildServiceSchema(props: ServiceSchemaProps) {
@@ -163,32 +169,21 @@ export function buildServiceSchema(props: ServiceSchemaProps) {
 		description: props.description,
 		url: props.canonicalUrl,
 		provider: personRef,
-		areaServed: props.isLocal
-			? [
-					{ '@type': 'City', name: 'Bengaluru' },
-					{ '@type': 'City', name: 'Bangalore' },
-					{ '@type': 'Country', name: 'India' },
-					{ '@type': 'Place', name: 'Worldwide (Remote)' },
-				]
-			: { '@type': 'Place', name: 'Worldwide (Remote)' },
+		areaServed: props.local ? localAreaServed : remote,
 		serviceType: props.skills.slice(0, 5),
 	};
 }
 
-interface NavigationItem {
-	name: string;
-	url: string;
-}
-
-export function buildSiteNavigationSchema(items: NavigationItem[]) {
+export function buildSiteNavigationSchema() {
+	const items = [sitePages.home, ...navLinks];
 	return {
 		'@context': 'https://schema.org',
 		'@type': 'SiteNavigationElement',
 		name: `${siteMeta.brandShort} Site Navigation`,
 		hasPart: items.map((item) => ({
 			'@type': 'SiteNavigationElement',
-			name: item.name,
-			url: item.url,
+			name: item.label,
+			url: absoluteUrl(item.href),
 		})),
 	};
 }

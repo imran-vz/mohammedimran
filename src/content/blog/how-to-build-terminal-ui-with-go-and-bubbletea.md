@@ -3,6 +3,7 @@ title: 'How to Build a Terminal UI Application with Go and Bubble Tea'
 description: 'A practical guide to building interactive terminal UI applications in Go using the Bubble Tea framework. Learn the Elm architecture pattern, handle keyboard input, and create real TUI apps.'
 pubDate: 2026-04-06
 tags: ['go', 'bubble-tea', 'terminal-ui', 'cli', 'tutorial']
+howTo: true
 faq:
   - question: 'What is Bubble Tea in Go?'
     answer: 'Bubble Tea is a Go framework for building interactive terminal UI (TUI) applications. It uses the Elm architecture pattern with three core concepts: a Model that holds application state, an Update function that handles messages and user input, and a View function that renders the UI as a string. It is maintained by Charm and is one of the most popular TUI frameworks in the Go ecosystem.'

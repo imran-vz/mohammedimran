@@ -1,18 +1,10 @@
 {
 	"profile": {
-		"name": "Mohammed Imran",
-		"preferredName": "Imran",
 		"headline": "Senior Full-Stack Developer. Working with Go, TypeScript, React and Python.",
 		"displayHeadline": "Senior Full-Stack Developer",
 		"supportingHeadline": "Software engineer with 5+ years building backend platforms, IoT systems, AI assistants, data pipelines, and customer engagement tools.",
-		"location": "Bengaluru, Karnataka, India",
 		"summary": "Full-stack developer with 5+ years of experience building backend platforms, IoT systems, AI assistants, data pipelines, and customer engagement tools. Strong with TypeScript, Python, Go, React, Kafka, PostgreSQL, and event-driven systems; shipped systems for 100,000+ users and 300,000+ devices.",
 		"personalNote": "Outside engineering, I enjoy collecting coins and learning about the history and culture behind them.",
-		"links": {
-			"website": "https://imran.codes",
-			"github": "https://github.com/imran-vz",
-			"linkedin": "https://www.linkedin.com/in/imran-vz/"
-		},
 		"resumeSkills": {
 			"languages": ["TypeScript", "JavaScript", "Python", "Go", "Java", "Rust", "Shell"],
 			"frontend": ["React", "Next.js", "Tailwind CSS", "Material UI"],
@@ -39,7 +31,6 @@
 			"location": "Bengaluru, Karnataka, India",
 			"startDate": "2026-11",
 			"endDate": null,
-			"current": true,
 			"companyUrl": "https://inception42.ai/",
 			"linkedinUrl": "https://www.linkedin.com/company/inception-42-company",
 			"logo": "/assets/brand/companies/inception42.webp",
@@ -62,7 +53,6 @@
 			"location": "Bengaluru, Karnataka, India",
 			"startDate": "2025-05",
 			"endDate": "2026-07",
-			"current": false,
 			"companyUrl": "https://www.thoughtseed.space/",
 			"linkedinUrl": "https://www.linkedin.com/company/thought-seed-labs/",
 			"logo": "/assets/brand/companies/thoughtseed.webp",
@@ -130,7 +120,6 @@
 			"location": "Bengaluru, Karnataka, India",
 			"startDate": "2021-06",
 			"endDate": null,
-			"current": true,
 			"companyUrl": null,
 			"sourceConfidence": "medium",
 			"showInPrimaryTimeline": false,
@@ -151,7 +140,6 @@
 			"company": "Factoreal by Satisfi Labs",
 			"brandName": "Factoreal",
 			"legalName": "Factoreal Systems Private Limited",
-			"legalNameDisplay": "tooltip",
 			"parentCompany": "Satisfi Labs",
 			"role": "Senior Fullstack Developer",
 			"employmentType": "Full-time",
@@ -159,7 +147,6 @@
 			"location": "Bengaluru, Karnataka, India",
 			"startDate": "2023-09",
 			"endDate": "2025-05",
-			"current": false,
 			"companyUrl": "https://www.factoreal.com/",
 			"linkedinUrl": "https://www.linkedin.com/company/factoreal/",
 			"logo": "/assets/brand/companies/factoreal.webp",
@@ -212,14 +199,12 @@
 			"id": "ather-energy-application-developer",
 			"company": "Ather Energy",
 			"legalName": "Ather Energy Private Limited",
-			"legalNameDisplay": "tooltip",
 			"role": "Application Developer",
 			"employmentType": "Full-time",
 			"locationType": null,
 			"location": "Bengaluru, Karnataka, India",
 			"startDate": "2022-06",
 			"endDate": "2023-08",
-			"current": false,
 			"companyUrl": "https://www.atherenergy.com/",
 			"logo": "/assets/brand/companies/ather.svg",
 			"sourceConfidence": "high",
@@ -277,7 +262,6 @@
 			"id": "protoezy-product-developer",
 			"company": "Protoezy",
 			"legalName": "Protoezy Design Private Limited",
-			"legalNameDisplay": "tooltip",
 			"role": "Product Developer",
 			"resumeRole": "Application Developer",
 			"employmentType": "Full-time",
@@ -285,7 +269,6 @@
 			"location": "Bangalore Urban, Karnataka, India",
 			"startDate": "2020-10",
 			"endDate": "2022-05",
-			"current": false,
 			"companyUrl": null,
 			"logo": "/assets/brand/companies/protoezy.ico",
 			"sourceConfidence": "high",
@@ -374,86 +357,6 @@
 			"sourceConfidence": "medium"
 		}
 	],
-	"showcaseProjects": [
-		{
-			"id": "cocoacomaa",
-			"name": "Cocoa Comaa",
-			"displaySection": "open-source-projects",
-			"group": "client-work",
-			"status": "live",
-			"icon": "/assets/brand/projects/cocoacomaa.webp",
-			"description": "Live ordering site for a Bengaluru dessert brand: custom cakes, postal brownies shipped across India, paid baking workshops, and online courses, with admin and manager panels behind it.",
-			"tech": ["Next.js", "React", "TypeScript", "PostgreSQL", "Drizzle ORM", "Razorpay", "Better Auth"],
-			"url": "https://cocoacomaa.com",
-			"source": "github_readme_and_live_site"
-		},
-		{
-			"id": "dbunk",
-			"name": "dbunk",
-			"displaySection": "open-source-projects",
-			"group": "apps",
-			"status": "pre-alpha",
-			"statusDisplay": {
-				"show": true,
-				"style": "subtle-chip"
-			},
-			"icon": "/assets/brand/projects/dbunk.webp",
-			"description": "Native database client for macOS built with Rust and GPUI (Zed's UI framework): browse data, run SQL, and inspect and change schemas across seven database engines from one fast, keyboard-friendly window.",
-			"tech": ["Rust", "GPUI", "PostgreSQL", "MySQL", "SQLite"],
-			"url": "https://dbunk.imran.codes",
-			"source": "github_readme"
-		},
-		{
-			"id": "seer",
-			"name": "Seer",
-			"displaySection": "open-source-projects",
-			"group": "apps",
-			"status": "showcase",
-			"icon": "/assets/brand/projects/seer.webp",
-			"description": "Native Mac app built with Rust and GPUI that shows the codecs and streams inside your media files, plots their bitrate, and removes the tracks you don't need without re-encoding. It also bulk renames and batch re-encodes, with FFmpeg linked in-process.",
-			"tech": ["Rust", "GPUI", "FFmpeg", "SQLite", "macOS"],
-			"url": "https://seer.imran.codes",
-			"source": "github_readme"
-		},
-		{
-			"id": "utilify",
-			"name": "Utilify",
-			"displaySection": "open-source-projects",
-			"group": "apps",
-			"status": "showcase",
-			"icon": "/assets/brand/projects/utilify.webp",
-			"description": "macOS menu-bar utilities built with Rust and Rune: live network rates and storage, a speed test, keep awake, fan control with sensor curves, and a CyberChef-style data workbench.",
-			"tech": ["Rust", "Rune", "macOS", "IOKit"],
-			"url": "https://utilify.imran.codes",
-			"source": "github_readme"
-		},
-		{
-			"id": "pi-observability",
-			"name": "pi-observability",
-			"displaySection": "open-source-projects",
-			"group": "apps",
-			"status": "showcase",
-			"icon": "/assets/brand/projects/pi-observability.svg",
-			"description": "Pi coding-agent extension with a configurable live footer, /obs TUI dashboard, and end-of-run TPS summary covering context usage, tokens, cost, and git stats.",
-			"tech": ["TypeScript", "Pi Extension", "TUI", "Agent Tooling"],
-			"url": "https://github.com/imran-vz/pi-observability",
-			"source": "github_readme"
-		}
-	],
-	"showcaseProjectGroups": [
-		{
-			"id": "client-work",
-			"label": "Client Work"
-		},
-		{
-			"id": "apps",
-			"label": "Apps & Tools"
-		}
-	],
-	"showcasePresentation": {
-		"visualTreatment": "project-visuals",
-		"notes": "Use screenshots, repo media, or generated visuals for showcase projects where available."
-	},
 	"languagesFromLinkedIn": [
 		{
 			"name": "Tamil",

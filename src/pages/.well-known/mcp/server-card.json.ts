@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
-import { jsonResponse } from '../../../config/agent-discovery';
-import { mcpServerCard } from '../../../config/mcp-card';
+import { corsHeaders, jsonResponse } from '../../../lib/agents/http';
+import { mcpServerCard } from '../../../lib/agents/mcp';
 
 export const GET: APIRoute = () => jsonResponse(mcpServerCard);
 
-export const OPTIONS: APIRoute = () => new Response(null, { headers: jsonResponse({}).headers });
+export const OPTIONS: APIRoute = () => new Response(null, { headers: corsHeaders });

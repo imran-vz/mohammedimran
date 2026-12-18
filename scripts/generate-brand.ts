@@ -1,7 +1,7 @@
 /**
  * Generates the site mark and the page backdrop.
  *
- *   node scripts/generate-brand.mjs
+ *   vpx scripts/generate-brand.ts
  *
  * Writes public/favicon.svg, the PNG icons in public/icons/, and
  * public/assets/brand/dither-dunes.png. Outputs are committed; rerun only
@@ -13,15 +13,16 @@
  */
 import { mkdir, writeFile } from 'node:fs/promises';
 import sharp from 'sharp';
+import { BG, INK } from '../src/lib/og/constants';
+import { hexToRgb } from './color';
+import { atkinson } from '../src/lib/og/dunes';
 
-const INK = '#37352f';
-const PAPER = '#fbfbfa';
-
-const clamp = (v) => Math.min(1, Math.max(0, v));
-const inRect = (u, v, x0, y0, x1, y1) => u >= x0 && u < x1 && v >= y0 && v < y1;
+const clamp = (v: number) => Math.min(1, Math.max(0, v));
+const inRect = (u: number, v: number, x0: number, y0: number, x1: number, y1: number) =>
+	u >= x0 && u < x1 && v >= y0 && v < y1;
 
 /** Ordered-dither ranks, built by the usual recursive doubling. */
-function bayer(size) {
+function bayer(size: number) {
 	let matrix = [[0]];
 	while (matrix.length < size) {
 		const n = matrix.length;
@@ -45,7 +46,7 @@ const GRID = 64;
 const B4 = bayer(4);
 
 /** Ink density in the unit tile. */
-function monogram(u, v) {
+function monogram(u: number, v: number) {
 	const letterI = inRect(u, v, 0.2, 0.3, 0.3, 0.7);
 	let letterM = false;
 	if (inRect(u, v, 0.37, 0.3, 0.8, 0.7)) {
@@ -90,10 +91,10 @@ function superellipse() {
 	return `M${points.join('L')}z`;
 }
 
-const mark = (tile) =>
+const mark = (tile: string) =>
 	`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">` +
 	`<path fill="${INK}" d="${tile}"/>` +
-	`<path fill="${PAPER}" shape-rendering="crispEdges" d="${cells}"/>` +
+	`<path fill="${BG}" shape-rendering="crispEdges" d="${cells}"/>` +
 	`</svg>\n`;
 
 await writeFile('public/favicon.svg', mark(superellipse()));
@@ -101,14 +102,14 @@ await writeFile('public/favicon.svg', mark(superellipse()));
 await mkdir('public/icons', { recursive: true });
 const rounded = Buffer.from(mark(superellipse()));
 const square = Buffer.from(mark('M0 0h64v64h-64z')); // full bleed: the OS applies its own mask
-const pngs = {
-	'favicon-32x32.png': [32, rounded],
-	'apple-touch-icon.png': [180, square],
-	'android-chrome-192x192.png': [192, square],
-	'android-chrome-384x384.png': [384, square],
-	'android-chrome-512x512.png': [512, square],
-};
-for (const [name, [size, svg]] of Object.entries(pngs)) {
+const pngs = [
+	['favicon-32x32.png', 32, rounded],
+	['apple-touch-icon.png', 180, square],
+	['android-chrome-192x192.png', 192, square],
+	['android-chrome-384x384.png', 384, square],
+	['android-chrome-512x512.png', 512, square],
+] as const;
+for (const [name, size, svg] of pngs) {
 	// rasterise at 1024px (16 px per cell), then scale down
 	await sharp(svg, { density: 1152 }).resize(size, size).png().toFile(`public/icons/${name}`);
 }
@@ -119,7 +120,8 @@ const HEIGHT = 230;
 const CELL = 2; // CSS px per cell
 
 const tone = new Float64Array(WIDTH * HEIGHT);
-const wave = (x, cycles, phase, amplitude) => amplitude * Math.sin((x / WIDTH) * Math.PI * 2 * cycles + phase);
+const wave = (x: number, cycles: number, phase: number, amplitude: number) =>
+	amplitude * Math.sin((x / WIDTH) * Math.PI * 2 * cycles + phase);
 for (let y = 0; y < HEIGHT; y++) {
 	for (let x = 0; x < WIDTH; x++) {
 		const t = y / HEIGHT;
@@ -138,30 +140,14 @@ for (let y = 0; y < HEIGHT; y++) {
 	}
 }
 
-// Atkinson: six neighbours each take an eighth of the error; the rest is dropped, which keeps highlights clean
+const dots = atkinson(tone, WIDTH, HEIGHT);
 const pixels = Buffer.alloc(WIDTH * HEIGHT * 4);
-const [inkR, inkG, inkB] = [1, 3, 5].map((i) => Number.parseInt(INK.slice(i, i + 2), 16));
+const [inkR, inkG, inkB] = hexToRgb(INK);
 let dotCount = 0;
-for (let y = 0; y < HEIGHT; y++) {
-	for (let x = 0; x < WIDTH; x++) {
-		const i = y * WIDTH + x;
-		const on = tone[i] >= 0.5;
-		if (on) {
-			pixels.set([inkR, inkG, inkB, 255], i * 4);
-			dotCount++;
-		}
-		const error = (tone[i] - (on ? 1 : 0)) / 8;
-		for (const [dx, dy] of [
-			[1, 0],
-			[2, 0],
-			[-1, 1],
-			[0, 1],
-			[1, 1],
-			[0, 2],
-		]) {
-			if (y + dy < HEIGHT) tone[(y + dy) * WIDTH + ((x + dx + WIDTH) % WIDTH)] += error;
-		}
-	}
+for (const [i, on] of dots.entries()) {
+	if (!on) continue;
+	pixels.set([inkR, inkG, inkB, 255], i * 4);
+	dotCount++;
 }
 
 await mkdir('public/assets/brand', { recursive: true });

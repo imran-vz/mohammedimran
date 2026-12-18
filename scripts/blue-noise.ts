@@ -38,7 +38,6 @@ export function blueNoise(size: number): Float64Array {
 	const tightestCluster = () => pick(1);
 	const largestVoid = () => pick(0);
 
-	// start from random dots, then even them out
 	const initial = Math.floor(count * 0.1);
 	for (let placed = 0; placed < initial;) {
 		const i = Math.floor(random() * count);

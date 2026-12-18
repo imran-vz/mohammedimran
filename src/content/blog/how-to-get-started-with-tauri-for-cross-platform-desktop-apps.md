@@ -3,6 +3,7 @@ title: 'How to Get Started with Tauri for Cross-Platform Desktop Apps'
 description: 'A practical guide to building cross-platform desktop applications with Tauri, React, and Rust. Learn the architecture, set up your first project, and ship native apps from a single codebase.'
 pubDate: 2026-04-08
 tags: ['tauri', 'rust', 'react', 'desktop-app', 'tutorial']
+howTo: true
 faq:
   - question: 'What is Tauri and how is it different from Electron?'
     answer: "Tauri is a framework for building cross-platform desktop applications using web technologies for the frontend and Rust for the backend. Unlike Electron, which bundles Chromium and Node.js (resulting in 150MB+ binaries), Tauri uses the operating system's native webview — WebView2 on Windows, WebKit on macOS and Linux. This produces binaries under 10MB, with significantly lower memory usage and faster startup times."

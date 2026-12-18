@@ -1,7 +1,4 @@
 import type { APIRoute } from 'astro';
-import { jsonResponse } from '../../config/agent-discovery';
+import { jsonResponse } from '../../lib/agents/http';
 
-export const GET: APIRoute = () =>
-	jsonResponse({
-		keys: [],
-	});
+export const GET: APIRoute = () => jsonResponse({ keys: [] });

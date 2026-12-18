@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { absoluteUrl } from '../../config/agent-discovery';
+import { absoluteUrl } from '../../config/siteMeta';
 
 export const prerender = true;
 

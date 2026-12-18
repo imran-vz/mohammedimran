@@ -1,4 +1,5 @@
 ---
+import SectionHeader from '../SectionHeader.astro';
 import { experience } from '../../lib/experience';
 
 const { resumeSkills } = experience.profile;
@@ -9,13 +10,11 @@ const groups = [
 	{ label: 'Backend & AI', items: resumeSkills.backendAi },
 	{ label: 'Infrastructure & IoT', items: resumeSkills.infrastructureIot },
 	{ label: 'Databases & Tools', items: resumeSkills.databasesTools },
-].filter((group) => group.items.length > 0);
+];
 ---
 
-<section class="exp-skills section" aria-labelledby="skills-heading">
-	<div class="section-header">
-		<h2 id="skills-heading" class="section-title">Technologies</h2>
-	</div>
+<section class="section" aria-labelledby="skills-heading">
+	<SectionHeader title="Technologies" id="skills-heading" />
 
 	<dl class="skills-matrix">
 		{groups.map((group) => (
@@ -23,7 +22,7 @@ const groups = [
 				<dt class="skills-matrix__label">{group.label}</dt>
 				<dd class="skills-matrix__items">
 					{group.items.map((item) => (
-						<span class="tech-tag">{item}</span>
+						<span class="tag">{item}</span>
 					))}
 				</dd>
 			</div>
@@ -54,7 +53,7 @@ const groups = [
 
 	.skills-matrix__label {
 		color: var(--page-muted);
-		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+		font-family: var(--font-sans);
 		font-size: 12px;
 		font-weight: 600;
 		letter-spacing: 0.02em;
@@ -67,14 +66,6 @@ const groups = [
 		margin: 0;
 	}
 
-	.tech-tag {
-		background: var(--page-soft);
-		border-radius: 5px;
-		color: var(--page-muted);
-		font-family: ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-		font-size: 11px;
-		padding: 2px 7px;
-	}
 
 	@media (max-width: 640px) {
 		.skills-matrix__row {

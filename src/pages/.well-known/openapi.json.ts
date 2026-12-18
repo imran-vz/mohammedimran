@@ -1,5 +1,7 @@
 import type { APIRoute } from 'astro';
-import { absoluteUrl, discoveryApi, jsonResponse } from '../../config/agent-discovery';
+import { absoluteUrl } from '../../config/siteMeta';
+import { discoveryApi, discoveryPaths } from '../../lib/agents/discovery';
+import { jsonResponse } from '../../lib/agents/http';
 
 const openApiDocument = {
 	openapi: '3.1.0',
@@ -10,7 +12,7 @@ const openApiDocument = {
 	},
 	servers: [{ url: absoluteUrl('/') }],
 	paths: {
-		'/.well-known/api-catalog': {
+		[discoveryPaths.apiCatalog]: {
 			get: {
 				summary: 'API catalog',
 				description: 'RFC 9727 API catalog using RFC 9264 Linkset JSON.',
@@ -26,31 +28,31 @@ const openApiDocument = {
 				},
 			},
 		},
-		'/.well-known/oauth-authorization-server': {
+		[discoveryPaths.oauthAuthorizationServer]: {
 			get: {
 				summary: 'OAuth authorization server metadata',
 				responses: { '200': { description: 'OAuth metadata document' } },
 			},
 		},
-		'/.well-known/oauth-protected-resource': {
+		[discoveryPaths.oauthProtectedResource]: {
 			get: {
 				summary: 'OAuth protected resource metadata',
 				responses: { '200': { description: 'Protected resource metadata document' } },
 			},
 		},
-		'/.well-known/agent-skills/index.json': {
+		[discoveryPaths.agentSkills]: {
 			get: {
 				summary: 'Agent Skills discovery index',
 				responses: { '200': { description: 'Agent Skills index' } },
 			},
 		},
-		'/.well-known/mcp/server-card.json': {
+		[discoveryPaths.mcpServerCard]: {
 			get: {
 				summary: 'MCP Server Card',
 				responses: { '200': { description: 'MCP Server Card metadata' } },
 			},
 		},
-		'/mcp': {
+		[discoveryPaths.mcp]: {
 			post: {
 				summary: 'MCP Streamable HTTP endpoint',
 				requestBody: {
@@ -64,7 +66,7 @@ const openApiDocument = {
 				responses: { '200': { description: 'JSON-RPC response' } },
 			},
 		},
-		'/auth.md': {
+		[discoveryPaths.authMd]: {
 			get: {
 				summary: 'Auth.md agent registration instructions',
 				responses: { '200': { description: 'Markdown registration instructions' } },

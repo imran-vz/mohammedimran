@@ -1,18 +1,11 @@
 ---
 /**
- * Self-hosted webfonts (latin subsets of Space Mono and Anton).
+ * Self-hosted webfonts (latin subsets of Space Mono).
  * Served from our own origin so first paint needs no third-party connection.
  */
-interface Props {
-	/** Preload the Anton display face on pages whose headings use it. */
-	display?: boolean;
-}
-
-const { display = false } = Astro.props;
 ---
 
 <link rel="preload" href="/fonts/space-mono-400.woff2" as="font" type="font/woff2" crossorigin />
-{display && <link rel="preload" href="/fonts/anton-400.woff2" as="font" type="font/woff2" crossorigin />}
 <style is:global>
 	@font-face {
 		font-family: 'Space Mono';
@@ -28,13 +21,5 @@ const { display = false } = Astro.props;
 		font-weight: 700;
 		font-display: swap;
 		src: url('/fonts/space-mono-700.woff2') format('woff2');
-	}
-
-	@font-face {
-		font-family: 'Anton';
-		font-style: normal;
-		font-weight: 400;
-		font-display: swap;
-		src: url('/fonts/anton-400.woff2') format('woff2');
 	}
 </style>
